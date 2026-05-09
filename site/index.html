@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Claude Code & Codex 教程 · 三个视觉方向</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:#f0eee9;color:#1a1612;
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    font-size:14px;line-height:1.55;
+  }
+  .hd{
+    max-width:1280px;margin:0 auto;padding:42px 36px 28px;
+  }
+  .hd .kicker{
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.14em;
+    text-transform:uppercase;color:#736959;margin-bottom:14px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .hd .kicker::before{content:"";width:24px;height:1px;background:#736959}
+  .hd h1{
+    font-family:'Newsreader',Georgia,serif;font-weight:400;
+    font-size:48px;line-height:1.05;letter-spacing:-0.02em;margin:0 0 14px;
+    max-width:24ch;
+  }
+  .hd h1 em{font-style:italic;color:#3a4f33}
+  .hd p{font-size:16px;color:#3a342b;max-width:64ch;margin:0 0 8px;line-height:1.6}
+  .hd p b{font-weight:600;color:#1a1612}
+  .legend{
+    display:flex;gap:18px;flex-wrap:wrap;
+    font-size:13px;color:#5a4f3f;margin-top:18px;
+  }
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+
+  .grid{
+    max-width:1280px;margin:0 auto;padding:8px 36px 64px;
+    display:grid;grid-template-columns:repeat(3, 1fr);gap:22px;
+  }
+  @media (max-width:1100px){.grid{grid-template-columns:1fr 1fr}}
+  @media (max-width:740px){.grid{grid-template-columns:1fr}}
+
+  .card{
+    background:#faf6ee;border-radius:14px;overflow:hidden;
+    box-shadow:0 1px 0 rgba(0,0,0,0.04), 0 12px 30px -16px rgba(0,0,0,0.18);
+    display:flex;flex-direction:column;
+    transition:transform .15s, box-shadow .2s;
+  }
+  .card:hover{transform:translateY(-2px);box-shadow:0 1px 0 rgba(0,0,0,0.06), 0 22px 50px -20px rgba(0,0,0,0.25)}
+  .card-frame{
+    position:relative;height:380px;background:#fff;overflow:hidden;
+    border-bottom:1px solid #e3ddcf;
+  }
+  .card-frame iframe{
+    position:absolute;top:0;left:0;
+    width:1280px;height:760px;
+    transform:scale(0.36);transform-origin:0 0;
+    border:0;background:#fff;pointer-events:none;
+  }
+  .card-cover{
+    position:absolute;inset:0;background:linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.1));
+    pointer-events:none;
+  }
+  .card-meta{padding:18px 22px 22px}
+  .card-tag{
+    font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:0.1em;
+    text-transform:uppercase;color:#7a6f5e;display:flex;align-items:center;gap:8px;
+    margin-bottom:8px;
+  }
+  .card-tag i{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .card h3{
+    font-family:'Newsreader',Georgia,serif;font-size:28px;font-weight:500;
+    margin:0 0 6px;letter-spacing:-0.01em;
+  }
+  .card .flav{font-style:italic;color:#5a4f3f;margin-bottom:10px;font-size:14px}
+  .card p{margin:0 0 14px;font-size:13.5px;color:#3a342b;line-height:1.55}
+  .card-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .card-actions a{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:7px 12px;border-radius:8px;
+    font-size:13px;font-weight:500;text-decoration:none;
+    border:1px solid transparent;transition:all .15s;
+  }
+  .card-actions a.primary{background:#1a1612;color:#faf6ee}
+  .card-actions a.primary:hover{background:#000}
+  .card-actions a.ghost{color:#1a1612;border-color:#cdc4b2}
+  .card-actions a.ghost:hover{background:#1a1612;color:#faf6ee}
+
+  /* per-direction accents */
+  .card[data-id="atelier"] .card-frame{background:#f3eee5}
+  .card[data-id="atelier"] .card-tag i{background:#5b6f4a}
+  .card[data-id="terminal"] .card-frame{background:#0e100e}
+  .card[data-id="terminal"] .card-tag i{background:#8fd17a}
+  .card[data-id="terminal"] {background:#15181369; color:#d8e1cd}
+  .card[data-id="terminal"] h3{color:#f0eee9}
+  .card[data-id="terminal"] p,.card[data-id="terminal"] .flav{color:#a3ad97}
+  .card[data-id="terminal"] .card-tag{color:#8fd17a}
+  .card[data-id="terminal"] .card-meta{background:#161914}
+  .card[data-id="terminal"] .card-actions a.primary{background:#8fd17a;color:#0e100e}
+  .card[data-id="terminal"] .card-actions a.ghost{color:#d8e1cd;border-color:#3a3f35}
+  .card[data-id="terminal"] .card-actions a.ghost:hover{background:#8fd17a;color:#0e100e;border-color:#8fd17a}
+  .card[data-id="studio"] .card-tag i{background:#0a66c2}
+  .card[data-id="studio"] {background:#fff}
+  .card[data-id="studio"] .card-frame{background:#fafaf9;border-bottom-color:#e5e5e2}
+  .card[data-id="studio"] h3{font-family:'Inter',sans-serif;font-weight:600;letter-spacing:-0.02em}
+
+  .footnote{
+    max-width:1280px;margin:0 auto;padding:8px 36px 56px;
+    color:#736959;font-size:12.5px;line-height:1.6;
+    display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap;
+  }
+  .footnote b{color:#1a1612;font-weight:600}
+
+</style>
+</head>
+<body>
+
+<header class="hd">
+  <div class="kicker">CC-tutorial · 三个视觉方向 · same content, different temperaments</div>
+  <h1>同样的内容。<em>三种性格</em>。<br>挑一个，我就把它做完。</h1>
+  <p>每张卡片都是一个 <b>真实可点</b> 的预览版（hero + 路径选择器 + 章节目录 + 一两个标志性交互）。<b>点 "全屏打开"</b> 进去试试搜索栏、假终端、提示词沙盒、对比滑块、决策树。然后告诉我哪个方向继续做满 9 章 + 全部 6 项 Tweaks。</p>
+
+  <div class="legend">
+    <span><i style="background:#5b6f4a"></i>Atelier · 编辑感 · 米色 + 衬线 + Newsreader</span>
+    <span><i style="background:#8fd17a"></i>Terminal · 黑客感 · 深色 + 等宽 + JetBrains Mono</span>
+    <span><i style="background:#0a66c2"></i>Studio · 现代文档 · off-white + Geist + 网格</span>
+  </div>
+</header>
+
+<main class="grid">
+
+  <article class="card" data-id="atelier">
+    <div class="card-frame">
+      <iframe src="v1-atelier.html" loading="lazy" tabindex="-1"></iframe>
+      <div class="card-cover"></div>
+    </div>
+    <div class="card-meta">
+      <div class="card-tag"><i></i>Direction 01 · Atelier</div>
+      <h3>The Code Atelier</h3>
+      <div class="flav">编辑感 / Editorial</div>
+      <p>把教程当一本"手稿"：大号衬线标题、首字下沉、米色纸感、留白慷慨。适合长读、慢读，强调"内容的质量"本身。</p>
+      <div class="card-actions">
+        <a class="primary" href="v1-atelier.html">全屏打开 →</a>
+        <a class="ghost" href="v1-atelier.html#chapter-2">直接看 prompt 沙盒</a>
+      </div>
+    </div>
+  </article>
+
+  <article class="card" data-id="terminal">
+    <div class="card-frame">
+      <iframe src="v2-terminal.html" loading="lazy" tabindex="-1"></iframe>
+      <div class="card-cover"></div>
+    </div>
+    <div class="card-meta">
+      <div class="card-tag"><i></i>Direction 02 · Terminal</div>
+      <h3>cc-tutorial(1)</h3>
+      <div class="flav">黑客感 / Man-page</div>
+      <p>整个站点像一个被精心排版的终端：ASCII banner、深色面板、绿色高亮、虚线分隔。给真正住在命令行里的人。</p>
+      <div class="card-actions">
+        <a class="primary" href="v2-terminal.html">全屏打开 →</a>
+        <a class="ghost" href="v2-terminal.html#ch1">直接看假终端</a>
+      </div>
+    </div>
+  </article>
+
+  <article class="card" data-id="studio">
+    <div class="card-frame">
+      <iframe src="v3-studio.html" loading="lazy" tabindex="-1"></iframe>
+      <div class="card-cover"></div>
+    </div>
+    <div class="card-meta">
+      <div class="card-tag"><i></i>Direction 03 · Studio</div>
+      <h3>cc/tutorial</h3>
+      <div class="flav">现代文档 / Product-shaped</div>
+      <p>偏 Linear / Vercel / Geist 的产品级文档：12 列网格、清晰的 CTA、对比滑块、决策树。信息密度最高，最适合"工具书"使用场景。</p>
+      <div class="card-actions">
+        <a class="primary" href="v3-studio.html">全屏打开 →</a>
+        <a class="ghost" href="v3-studio.html#decision">直接看决策树</a>
+      </div>
+    </div>
+  </article>
+
+</main>
+
+<footer class="footnote">
+  <div>
+    <b>下一步：</b>挑一个方向告诉我，我会把它扩展为完整的 9 章教程，加入剩余的交互（命令速查表、可拖动 workflow、决策树、对比滑块——按方向定制），并接入完整的 Tweaks 面板（深浅色、强调色、字体方案、首页布局变体、进度卡片、动画强度）。
+  </div>
+  <div style="text-align:right">
+    cc-tutorial · v0.1 · 2026.05.09<br>
+    set in Newsreader · Inter · Geist Mono · JetBrains Mono
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Claude Code & Codex · 教程 — Atelier</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #f3eee5;
+    --paper: #faf6ee;
+    --ink: #1a1612;
+    --ink-2: #3a342b;
+    --ink-3: #6a6056;
+    --rule: #c9c0b0;
+    --rule-soft: #ddd5c4;
+    --accent: #5b6f4a;       /* sage */
+    --accent-ink: #2e3a25;
+    --warm: #b54e26;          /* terracotta for codex */
+    --serif: 'Newsreader', 'Iowan Old Style', 'Apple Garamond', Georgia, serif;
+    --sans:  'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --mono:  'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--serif);
+    font-size:18px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  ::selection{background:var(--accent);color:#fff}
+
+  /* ── shell ──────────────────────────────────────── */
+  .shell{max-width:1180px;margin:0 auto;padding:0 56px}
+  @media (max-width:720px){.shell{padding:0 22px}}
+
+  /* ── topbar (the masthead) ──────────────────────── */
+  .masthead{
+    border-bottom:1px solid var(--rule);
+    background:var(--bg);
+    position:sticky;top:0;z-index:30;
+    backdrop-filter:blur(8px);
+  }
+  .masthead-inner{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 0 12px;
+    font-family:var(--sans);
+    font-size:13px;
+    color:var(--ink-2);
+  }
+  .mast-left{display:flex;align-items:baseline;gap:18px}
+  .mast-mark{font-family:var(--serif);font-style:italic;font-weight:500;font-size:20px;color:var(--ink);letter-spacing:-0.01em}
+  .mast-mark sup{font-size:10px;font-style:normal;color:var(--ink-3);margin-left:6px;letter-spacing:0.12em;text-transform:uppercase}
+  .mast-date{color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .mast-right{display:flex;align-items:center;gap:14px}
+  .mast-right a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:1px}
+  .mast-right a:hover{border-bottom-color:var(--ink-2)}
+  .lang-toggle{
+    display:inline-flex;border:1px solid var(--rule);border-radius:999px;
+    overflow:hidden;background:var(--paper);
+  }
+  .lang-toggle button{
+    border:0;background:transparent;padding:5px 11px;font:inherit;font-size:12px;
+    color:var(--ink-3);cursor:pointer;letter-spacing:0.04em
+  }
+  .lang-toggle button.on{background:var(--ink);color:var(--paper)}
+
+  /* ── hero ───────────────────────────────────────── */
+  .hero{padding:80px 0 64px;border-bottom:1px solid var(--rule)}
+  .hero-eyebrow{
+    font-family:var(--sans);font-size:11px;letter-spacing:0.18em;
+    text-transform:uppercase;color:var(--ink-3);
+    display:flex;align-items:center;gap:10px;margin-bottom:26px;
+  }
+  .hero-eyebrow::before{content:"";width:32px;height:1px;background:var(--ink-3)}
+  .hero h1{
+    font-weight:400;
+    font-size:clamp(54px, 8.5vw, 112px);
+    line-height:0.96;
+    letter-spacing:-0.025em;
+    margin:0 0 28px;
+    max-width:14ch;
+  }
+  .hero h1 em{font-style:italic;color:var(--accent-ink);font-weight:500}
+  .hero-deck{
+    font-family:var(--serif);
+    font-size:22px;line-height:1.5;color:var(--ink-2);
+    max-width:62ch;
+    margin:0;
+    font-weight:300;
+  }
+  .hero-deck b{font-weight:600;color:var(--ink)}
+  .hero-meta{
+    display:flex;gap:48px;margin-top:48px;
+    font-family:var(--sans);font-size:13px;
+    border-top:1px solid var(--rule-soft);
+    padding-top:18px;
+  }
+  .hero-meta div{flex:0 0 auto}
+  .hero-meta dt{color:var(--ink-3);text-transform:uppercase;letter-spacing:0.12em;font-size:10px;margin-bottom:4px}
+  .hero-meta dd{margin:0;color:var(--ink);font-weight:500}
+
+  /* ── search bar ─────────────────────────────────── */
+  .quicksearch{
+    margin-top:42px;
+    display:flex;align-items:center;gap:0;
+    border:1px solid var(--rule);border-radius:0;
+    background:var(--paper);
+    padding:0 0 0 18px;
+    max-width:560px;
+  }
+  .quicksearch svg{flex:0 0 auto;color:var(--ink-3)}
+  .quicksearch input{
+    flex:1;border:0;background:transparent;
+    padding:14px 14px;
+    font-family:var(--serif);font-size:17px;color:var(--ink);
+    outline:none;
+  }
+  .quicksearch input::placeholder{color:var(--ink-3);font-style:italic}
+  .quicksearch kbd{
+    font-family:var(--mono);font-size:11px;color:var(--ink-3);
+    background:var(--bg);border:1px solid var(--rule);
+    padding:3px 7px;border-radius:3px;margin-right:8px;
+  }
+  .qs-results{
+    max-width:560px;border:1px solid var(--rule);border-top:0;
+    background:var(--paper);
+    font-family:var(--sans);font-size:14px;
+  }
+  .qs-result{
+    display:flex;align-items:baseline;gap:14px;
+    padding:11px 18px;cursor:pointer;
+    border-bottom:1px solid var(--rule-soft);
+  }
+  .qs-result:last-child{border-bottom:0}
+  .qs-result:hover{background:var(--bg)}
+  .qs-result-num{font-family:var(--mono);font-size:11px;color:var(--ink-3);width:38px}
+  .qs-result-title{flex:1;color:var(--ink)}
+  .qs-result-tag{font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.1em}
+
+  /* ── path picker (Claude Code | Codex) ──────────── */
+  .paths{padding:78px 0;border-bottom:1px solid var(--rule)}
+  .section-head{
+    display:flex;align-items:baseline;gap:18px;margin-bottom:42px;
+  }
+  .section-num{
+    font-family:var(--mono);font-size:12px;color:var(--ink-3);
+    letter-spacing:0.12em
+  }
+  .section-title{
+    font-family:var(--serif);font-style:italic;font-weight:400;
+    font-size:32px;letter-spacing:-0.01em;margin:0;flex:1;
+  }
+  .section-rule{flex:0 0 auto;width:120px;height:1px;background:var(--rule)}
+  .paths-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--rule);background:var(--rule)}
+  @media (max-width:760px){.paths-grid{grid-template-columns:1fr}}
+  .path-card{
+    background:var(--paper);
+    padding:38px 36px 32px;
+    cursor:pointer;
+    transition:background .25s;
+    position:relative;
+  }
+  .path-card:hover{background:var(--bg)}
+  .path-card[data-active="true"]{background:var(--ink);color:var(--paper)}
+  .path-card[data-active="true"] .path-meta,
+  .path-card[data-active="true"] .path-desc{color:#bdb6a8}
+  .path-card[data-active="true"] .path-bar{background:#faf6ee44}
+  .path-card[data-active="true"] .path-bar-fill{background:var(--paper)}
+  .path-eyebrow{
+    font-family:var(--sans);font-size:10px;letter-spacing:0.16em;text-transform:uppercase;
+    color:var(--ink-3);margin-bottom:14px;display:flex;align-items:center;gap:10px;
+  }
+  .path-mark{
+    width:10px;height:10px;border-radius:50%;background:var(--accent);
+  }
+  .path-card[data-vendor="codex"] .path-mark{background:var(--warm)}
+  .path-card[data-active="true"] .path-eyebrow{color:#bdb6a8}
+  .path-name{
+    font-family:var(--serif);font-size:42px;font-weight:400;
+    letter-spacing:-0.02em;margin:0 0 6px;line-height:1;
+  }
+  .path-name em{font-style:italic}
+  .path-meta{font-family:var(--sans);font-size:12px;color:var(--ink-3);margin-bottom:22px;letter-spacing:0.02em}
+  .path-desc{font-size:16px;color:var(--ink-2);line-height:1.55;margin:0 0 26px;max-width:42ch}
+  .path-bar{height:2px;background:var(--rule-soft);position:relative;margin-bottom:8px}
+  .path-bar-fill{height:100%;background:var(--accent);transition:width .4s cubic-bezier(.2,.7,.3,1)}
+  .path-card[data-vendor="codex"] .path-bar-fill{background:var(--warm)}
+  .path-progress{
+    display:flex;justify-content:space-between;
+    font-family:var(--mono);font-size:11px;color:var(--ink-3);
+  }
+
+  /* ── chapter list (TOC) ─────────────────────────── */
+  .toc{padding:78px 0;border-bottom:1px solid var(--rule)}
+  .toc-list{margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+  .toc-row{
+    display:grid;grid-template-columns:60px 1fr 90px 110px 28px;
+    gap:24px;align-items:baseline;
+    padding:22px 0;border-bottom:1px solid var(--rule-soft);
+    cursor:pointer;
+    transition:background .15s;
+  }
+  .toc-row:hover{background:var(--paper)}
+  .toc-num{font-family:var(--mono);font-size:12px;color:var(--ink-3);letter-spacing:0.04em}
+  .toc-title{font-family:var(--serif);font-size:24px;font-weight:400;letter-spacing:-0.01em;color:var(--ink);margin:0;line-height:1.3}
+  .toc-title small{display:block;font-family:var(--sans);font-size:12px;color:var(--ink-3);font-weight:400;margin-top:4px;letter-spacing:0.02em}
+  .toc-difficulty{font-family:var(--sans);font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.1em}
+  .toc-time{font-family:var(--mono);font-size:12px;color:var(--ink-3);text-align:right}
+  .toc-arrow{color:var(--ink-3);font-family:var(--serif);font-size:18px;text-align:right;transition:transform .2s}
+  .toc-row:hover .toc-arrow{transform:translateX(4px);color:var(--ink)}
+  .toc-row[data-done="true"] .toc-num{color:var(--accent-ink)}
+  .toc-row[data-done="true"] .toc-num::after{content:" ✓";color:var(--accent)}
+
+  @media (max-width:720px){
+    .toc-row{grid-template-columns:40px 1fr 24px;gap:14px}
+    .toc-difficulty,.toc-time{display:none}
+  }
+
+  /* ── chapter showcase ───────────────────────────── */
+  .chapter{padding:78px 0;border-bottom:1px solid var(--rule)}
+  .chapter-grid{display:grid;grid-template-columns:240px 1fr;gap:64px}
+  @media (max-width:840px){.chapter-grid{grid-template-columns:1fr;gap:32px}}
+  .chapter-side{font-family:var(--sans);font-size:13px;color:var(--ink-3)}
+  .chapter-side .label{text-transform:uppercase;letter-spacing:0.14em;font-size:10px;color:var(--ink-3);margin-bottom:6px}
+  .chapter-side .value{color:var(--ink);font-family:var(--serif);font-size:18px;margin-bottom:22px}
+  .chapter-body p{margin:0 0 18px;font-size:19px;line-height:1.65;color:var(--ink-2);max-width:62ch}
+  .chapter-body p:first-child::first-letter{
+    font-size:64px;float:left;line-height:0.9;padding:6px 10px 0 0;
+    font-weight:500;color:var(--accent-ink);
+  }
+  .chapter-body h3{
+    font-family:var(--serif);font-style:italic;font-weight:500;
+    font-size:24px;margin:36px 0 12px;letter-spacing:-0.01em;
+  }
+  .chapter-body code, .inline-cmd{
+    font-family:var(--mono);font-size:0.88em;
+    background:var(--paper);padding:2px 6px;border:1px solid var(--rule-soft);
+    border-radius:3px;
+  }
+
+  /* ── faux terminal ──────────────────────────────── */
+  .term{
+    margin:32px 0;
+    background:#1a1612;color:#e9e2d4;
+    border-radius:6px;
+    font-family:var(--mono);font-size:13.5px;line-height:1.55;
+    box-shadow:0 18px 40px -22px rgba(20,15,10,.45),0 1px 0 rgba(255,255,255,.04) inset;
+    overflow:hidden;
+    border:1px solid #2a241c;
+  }
+  .term-bar{
+    display:flex;align-items:center;gap:8px;
+    padding:9px 12px;background:#231d16;border-bottom:1px solid #0e0a07;
+  }
+  .term-dot{width:10px;height:10px;border-radius:50%;background:#3a322a}
+  .term-dot.r{background:#c2533a}.term-dot.y{background:#d09a3a}.term-dot.g{background:#5a8252}
+  .term-title{
+    margin-left:8px;font-size:11px;color:#867d6d;font-family:var(--sans);
+    letter-spacing:0.04em
+  }
+  .term-body{padding:16px 18px;min-height:240px}
+  .term-line{white-space:pre-wrap;word-break:break-word}
+  .term-line .prompt{color:#8aa46c;user-select:none}
+  .term-line .cwd{color:#c9b886}
+  .term-line .cmd{color:#e9e2d4}
+  .term-line .out{color:#9c9484}
+  .term-line .ok{color:#8aa46c}
+  .term-line .warn{color:#d4a05a}
+  .term-input-row{display:flex;align-items:baseline;gap:8px}
+  .term-input{
+    flex:1;background:transparent;border:0;outline:none;
+    color:#e9e2d4;font:inherit;caret-color:#8aa46c;
+  }
+  .cursor{display:inline-block;width:7px;height:14px;background:#8aa46c;vertical-align:-2px;animation:blink 1.05s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .term-suggest{
+    margin-top:10px;padding-top:10px;border-top:1px dashed #3a322a;
+    display:flex;flex-wrap:wrap;gap:6px;
+  }
+  .term-suggest button{
+    background:transparent;border:1px solid #3a322a;color:#c9b886;
+    font:inherit;font-size:12px;padding:3px 8px;border-radius:3px;cursor:pointer;
+  }
+  .term-suggest button:hover{background:#231d16;border-color:#5b6f4a;color:#a8b896}
+
+  /* ── prompt sandbox ─────────────────────────────── */
+  .promptbox{
+    margin:32px 0;
+    border:1px solid var(--rule);
+    background:var(--paper);
+    display:grid;grid-template-columns:1fr 1fr;
+  }
+  @media (max-width:760px){.promptbox{grid-template-columns:1fr}}
+  .pb-col{padding:22px 24px;border-right:1px solid var(--rule-soft)}
+  .pb-col:last-child{border-right:0}
+  @media (max-width:760px){
+    .pb-col{border-right:0;border-bottom:1px solid var(--rule-soft)}
+    .pb-col:last-child{border-bottom:0}
+  }
+  .pb-tag{
+    font-family:var(--sans);font-size:10px;letter-spacing:0.16em;text-transform:uppercase;
+    margin-bottom:10px;display:flex;align-items:center;gap:8px;
+  }
+  .pb-bad .pb-tag{color:#a04030}
+  .pb-good .pb-tag{color:var(--accent-ink)}
+  .pb-tag::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+  .pb-prompt{
+    font-family:var(--mono);font-size:13px;line-height:1.55;
+    background:var(--bg);border:1px solid var(--rule-soft);
+    padding:11px 13px;border-radius:3px;color:var(--ink-2);
+    min-height:96px;
+  }
+  .pb-prompt[contenteditable="true"]{outline:none}
+  .pb-prompt[contenteditable="true"]:focus{border-color:var(--ink-3);background:var(--paper)}
+  .pb-result{
+    margin-top:14px;font-size:14px;color:var(--ink-2);line-height:1.55;
+    border-top:1px solid var(--rule-soft);padding-top:12px;
+    font-family:var(--sans);
+  }
+  .pb-result .pb-meter{
+    display:flex;gap:4px;margin-top:10px;
+  }
+  .pb-meter span{flex:1;height:4px;background:var(--rule-soft);border-radius:2px}
+  .pb-meter span.on{background:var(--accent)}
+  .pb-bad .pb-meter span.on{background:#b54e26}
+  .pb-eg{font-style:italic;color:var(--ink-3);font-size:12px;margin-top:10px}
+
+  /* ── footer ─────────────────────────────────────── */
+  .foot{padding:64px 0 80px;font-family:var(--sans);font-size:13px;color:var(--ink-3)}
+  .foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px}
+  @media (max-width:720px){.foot-grid{grid-template-columns:1fr}}
+  .foot h4{font-family:var(--serif);font-size:18px;font-weight:500;color:var(--ink);margin:0 0 10px;font-style:italic}
+  .foot a{display:block;color:var(--ink-2);text-decoration:none;padding:4px 0;border-bottom:1px dotted transparent}
+  .foot a:hover{border-bottom-color:var(--ink-2)}
+  .foot-meta{margin-top:38px;padding-top:18px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;color:var(--ink-3);font-size:11px;letter-spacing:0.04em}
+
+  /* ── small flair ────────────────────────────────── */
+  .pull{
+    font-family:var(--serif);font-style:italic;font-size:30px;line-height:1.3;
+    color:var(--ink);
+    border-left:2px solid var(--accent);padding:6px 0 6px 22px;
+    margin:32px 0;max-width:30ch;
+  }
+
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="shell masthead-inner">
+    <div class="mast-left">
+      <span class="mast-mark">The Code Atelier <sup>vol. 01</sup></span>
+      <span class="mast-date" data-i18n="masthead-date">2026 春 · 第一辑</span>
+    </div>
+    <div class="mast-right">
+      <a href="#paths" data-i18n="nav-paths">学习路径</a>
+      <a href="#chapters" data-i18n="nav-chapters">章节目录</a>
+      <a href="#chapter-1" data-i18n="nav-faq">FAQ</a>
+      <a href="v2-terminal.html">↻ terminal</a>
+      <a href="v3-studio.html">↻ studio</a>
+      <span class="lang-toggle" id="lang">
+        <button data-lang="zh" class="on">中</button>
+        <button data-lang="en">EN</button>
+      </span>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="shell">
+    <div class="hero-eyebrow" data-i18n="hero-eyebrow">一份给所有人的实战手册</div>
+    <h1 data-i18n="hero-h1">在终端里，<em>与一位<br>会写代码的</em>同事，<br>共事。</h1>
+    <p class="hero-deck" data-i18n="hero-deck">这是一份关于 <b>Claude Code</b> 与 <b>Codex</b> 的双线教程——从安装、基础命令、提示词写作，到上下文管理、调试 workflow、MCP 扩展、Git 工作流、成本控制与避坑。<b>由面及点，由浅入深</b>，可读、可点、可输入。</p>
+
+    <div class="quicksearch">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input id="qs" placeholder="搜索一个知识点：&quot;CLAUDE.md&quot;、&quot;成本&quot;、&quot;MCP&quot;…" />
+      <kbd>⌘K</kbd>
+    </div>
+    <div class="qs-results" id="qs-results" hidden></div>
+
+    <dl class="hero-meta">
+      <div><dt data-i18n="meta-1-t">章节</dt><dd>09</dd></div>
+      <div><dt data-i18n="meta-2-t">交互演示</dt><dd>08</dd></div>
+      <div><dt data-i18n="meta-3-t">阅读时长</dt><dd>~ 75 min</dd></div>
+      <div><dt data-i18n="meta-4-t">最近修订</dt><dd>2026 / 05 / 09</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="paths" id="paths">
+  <div class="shell">
+    <div class="section-head">
+      <span class="section-num">§ 01</span>
+      <h2 class="section-title" data-i18n="paths-title">选一条线，开始你的旅程。</h2>
+      <span class="section-rule"></span>
+    </div>
+    <div class="paths-grid" id="paths-grid">
+      <!-- filled by JS -->
+    </div>
+
+    <p class="pull" data-i18n="pull">两条路线并行展开。<br>同样的任务，不同的脾气。</p>
+  </div>
+</section>
+
+<section class="toc" id="chapters">
+  <div class="shell">
+    <div class="section-head">
+      <span class="section-num">§ 02</span>
+      <h2 class="section-title" data-i18n="toc-title">九个章节，按你想要的顺序读。</h2>
+      <span class="section-rule"></span>
+    </div>
+    <ul class="toc-list" id="toc"></ul>
+  </div>
+</section>
+
+<section class="chapter" id="chapter-1">
+  <div class="shell">
+    <div class="section-head">
+      <span class="section-num">§ 03 · 章 02</span>
+      <h2 class="section-title" data-i18n="ch1-title">命令行：第一次握手。</h2>
+      <span class="section-rule"></span>
+    </div>
+    <div class="chapter-grid">
+      <aside class="chapter-side">
+        <div class="label" data-i18n="ch1-side-1">本章学习</div>
+        <div class="value" data-i18n="ch1-side-1v">/help · /init · /clear · plan / edit / agent 模式</div>
+        <div class="label" data-i18n="ch1-side-2">前置条件</div>
+        <div class="value" data-i18n="ch1-side-2v">已经完成第 01 章安装。</div>
+        <div class="label" data-i18n="ch1-side-3">演示</div>
+        <div class="value" data-i18n="ch1-side-3v">下面是一个可输入的"假终端"——试着敲一些命令。</div>
+      </aside>
+      <div class="chapter-body">
+        <p data-i18n="ch1-p1">大多数图形界面都把"我能做什么"摆在你眼前。命令行不一样：你必须 <em>问它</em> 你能做什么。这听起来令人沮丧，其实是它的解放——一旦你学会 <code>/help</code>，整个工具的版图就会缓缓展开在你面前。</p>
+        <p data-i18n="ch1-p2">下面这个交互式终端不连接真实模型，但它会按 Claude Code 与 Codex CLI 的真实输出格式回应你的命令。先试试 <code>/help</code>。</p>
+
+        <div class="term" id="fake-term">
+          <div class="term-bar">
+            <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+            <span class="term-title">~/projects/web-app — claude-code v2.4.0</span>
+          </div>
+          <div class="term-body" id="term-body">
+            <!-- filled by JS -->
+          </div>
+        </div>
+
+        <h3 data-i18n="ch1-h3">关键指令速查</h3>
+        <p data-i18n="ch1-p3">把这些当成 IDE 里的快捷键——头三天不用全记住，但第四天它们会让你飞起来。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="chapter-2" style="background:var(--paper)">
+  <div class="shell">
+    <div class="section-head">
+      <span class="section-num">§ 03 · 章 03</span>
+      <h2 class="section-title" data-i18n="ch2-title">写好一句话，胜过写一千行。</h2>
+      <span class="section-rule"></span>
+    </div>
+    <div class="chapter-grid">
+      <aside class="chapter-side">
+        <div class="label" data-i18n="ch2-side-1">本章学习</div>
+        <div class="value" data-i18n="ch2-side-1v">提示词的结构、上下文、约束、验收标准</div>
+        <div class="label" data-i18n="ch2-side-2">沙盒</div>
+        <div class="value" data-i18n="ch2-side-2v">右侧两个框可编辑——改改看分数怎么变。</div>
+      </aside>
+      <div class="chapter-body">
+        <p data-i18n="ch2-p1">"帮我修一下登录"——这是大多数 prompt 的样子。它没有错，只是太单薄。模型会去猜你想要什么，然后给你一个"也许还行"的答案。把信息密度往上推一档，结果会立刻不同。</p>
+
+        <div class="promptbox">
+          <div class="pb-col pb-bad">
+            <div class="pb-tag" data-i18n="pb-bad">含糊的请求</div>
+            <div class="pb-prompt" contenteditable="true" id="pb-bad" data-i18n="pb-bad-text">帮我修一下登录页面的 bug</div>
+            <div class="pb-result">
+              <span data-i18n="pb-bad-result">缺少：症状、复现步骤、相关文件、期望结果。模型会做出过多假设。</span>
+              <div class="pb-meter"><span class="on"></span><span></span><span></span><span></span><span></span></div>
+              <div class="pb-eg" data-i18n="pb-bad-score">命中度 1/5</div>
+            </div>
+          </div>
+          <div class="pb-col pb-good">
+            <div class="pb-tag" data-i18n="pb-good">具体而克制</div>
+            <div class="pb-prompt" contenteditable="true" id="pb-good" data-i18n="pb-good-text">登录页（src/auth/Login.tsx）在 Safari 上点"登录"无响应，Chrome 正常。Network 显示请求未发出。先定位原因，给出一个最小修复，不要重构。完成后跑 npm test 确认 auth.spec.ts 通过。</div>
+            <div class="pb-result">
+              <span data-i18n="pb-good-result">命中：文件路径、症状、对照、约束（不重构）、验收标准（测试通过）。</span>
+              <div class="pb-meter"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span></div>
+              <div class="pb-eg" data-i18n="pb-good-score">命中度 5/5</div>
+            </div>
+          </div>
+        </div>
+
+        <p data-i18n="ch2-p2">一个好提示词是给 AI 同事的"工单"，不是搜索框查询。它至少要回答四件事：<em>在哪里</em>（文件、范围）、<em>是什么</em>（症状或目标）、<em>不要做什么</em>（约束）、<em>怎么算完成</em>（验收）。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="shell">
+    <div class="foot-grid">
+      <div>
+        <h4 data-i18n="foot-h-1">关于这本手册</h4>
+        <p style="font-family:var(--serif);font-size:17px;color:var(--ink-2);max-width:46ch" data-i18n="foot-p">教程是一份手稿，永远在修订。这是 Atelier 视觉方向的预览版——还有 Terminal、Studio Modern 两个方向供你比较。</p>
+      </div>
+      <div>
+        <h4 data-i18n="foot-h-2">其他方向</h4>
+        <a href="v2-terminal.html">→ Terminal · 黑客感</a>
+        <a href="v3-studio.html">→ Studio · 现代文档</a>
+        <a href="index.html">↻ 三个方向并排比较</a>
+      </div>
+      <div>
+        <h4 data-i18n="foot-h-3">资源</h4>
+        <a href="#">官方文档 · Claude Code</a>
+        <a href="#">官方文档 · Codex</a>
+        <a href="#">本站 GitHub</a>
+      </div>
+    </div>
+    <div class="foot-meta">
+      <span>The Code Atelier · No. 01 · 2026</span>
+      <span>Set in Newsreader & Inter · Made with ♥</span>
+    </div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="v1-atelier.js"></script>
+</body>
+</html>

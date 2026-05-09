@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Claude Code & Codex · 教程 — Studio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fafaf9;
+    --bg-2:#f3f3f1;
+    --panel:#ffffff;
+    --ink:#111110;
+    --ink-2:#404040;
+    --ink-3:#737370;
+    --rule:#e5e5e2;
+    --rule-soft:#eeeeec;
+    --accent:#2a2a28;
+    --bolt:#0a66c2;
+    --warm:#d04a26;
+    --grn:#3f8a5c;
+    --sans:'Geist',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    --mono:'Geist Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--ink);font-family:var(--sans);
+    font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--ink);color:#fff}
+  a{color:var(--ink);text-decoration:none}
+
+  /* ── topbar ─────────────────────────────────── */
+  .top{
+    position:sticky;top:0;z-index:30;
+    background:rgba(250,250,249,.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--rule);
+  }
+  .top-in{
+    max-width:1280px;margin:0 auto;padding:11px 28px;
+    display:flex;align-items:center;gap:24px;font-size:13.5px;
+  }
+  .top .logo{font-weight:600;font-size:14.5px;letter-spacing:-0.01em;display:flex;align-items:center;gap:8px}
+  .top .logo .mk{width:14px;height:14px;background:var(--ink);border-radius:3px;display:inline-block}
+  .top nav{display:flex;gap:18px;color:var(--ink-2)}
+  .top nav a:hover{color:var(--ink)}
+  .top .right{margin-left:auto;display:flex;align-items:center;gap:14px}
+  .lang{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:#fff}
+  .lang button{background:transparent;border:0;padding:5px 10px;font:inherit;font-size:12px;color:var(--ink-3);cursor:pointer}
+  .lang button.on{background:var(--ink);color:#fff}
+
+  /* ── shell ──────────────────────────────────── */
+  .shell{max-width:1280px;margin:0 auto;padding:0 28px}
+  .grid12{display:grid;grid-template-columns:repeat(12,1fr);gap:24px}
+  @media (max-width:840px){.grid12{grid-template-columns:repeat(6,1fr)}}
+
+  /* ── hero ───────────────────────────────────── */
+  .hero{padding:68px 0 48px}
+  .eyebrow{
+    font-family:var(--mono);font-size:12px;color:var(--ink-3);
+    display:flex;align-items:center;gap:10px;margin-bottom:18px;
+  }
+  .eyebrow .pill{
+    background:var(--ink);color:#fff;padding:2px 8px;border-radius:999px;font-size:10.5px;
+    letter-spacing:0.04em;
+  }
+  .hero h1{
+    font-size:clamp(42px, 5.6vw, 72px);
+    font-weight:600;line-height:1.04;letter-spacing:-0.028em;
+    margin:0 0 22px;max-width:18ch;
+  }
+  .hero h1 .accent{color:var(--ink-3)}
+  .hero .lede{
+    font-size:19px;line-height:1.55;color:var(--ink-2);
+    max-width:62ch;margin:0 0 28px;
+  }
+  .hero .lede b{color:var(--ink);font-weight:600}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:9px 16px;border-radius:8px;
+    font:inherit;font-size:14px;font-weight:500;cursor:pointer;
+    border:1px solid var(--rule);background:#fff;color:var(--ink);
+    transition:transform .08s, box-shadow .15s;
+  }
+  .btn:hover{box-shadow:0 1px 0 rgba(0,0,0,.06),0 4px 14px -8px rgba(0,0,0,.18)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .btn .kbd{font-family:var(--mono);font-size:11px;color:var(--ink-3);background:var(--bg-2);border:1px solid var(--rule);padding:1px 6px;border-radius:4px;margin-left:4px}
+  .btn.primary .kbd{background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.18)}
+
+  .quick-search{
+    display:flex;align-items:center;gap:0;
+    background:#fff;border:1px solid var(--rule);border-radius:10px;
+    padding:0 0 0 14px;max-width:520px;
+    box-shadow:0 1px 0 rgba(0,0,0,.02);
+  }
+  .quick-search svg{flex:0 0 auto;color:var(--ink-3)}
+  .quick-search input{
+    flex:1;border:0;background:transparent;outline:none;
+    font:inherit;font-size:14.5px;padding:11px 12px;color:var(--ink);
+  }
+  .quick-search kbd{font-family:var(--mono);font-size:11px;color:var(--ink-3);background:var(--bg-2);border:1px solid var(--rule);padding:2px 7px;border-radius:5px;margin-right:8px}
+  .qs-results{
+    margin-top:6px;max-width:520px;
+    background:#fff;border:1px solid var(--rule);border-radius:10px;
+    box-shadow:0 8px 32px -16px rgba(0,0,0,.18);
+    overflow:hidden;
+  }
+  .qs-row{
+    display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:12px;
+    padding:10px 14px;border-bottom:1px solid var(--rule-soft);cursor:pointer;font-size:14px;
+  }
+  .qs-row:last-child{border-bottom:0}
+  .qs-row:hover{background:var(--bg-2)}
+  .qs-row .n{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+  .qs-row small{color:var(--ink-3);margin-left:8px}
+  .qs-row .tag{font-size:11px;color:var(--ink-3);background:var(--bg-2);padding:2px 8px;border-radius:999px}
+
+  .stats{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+    border:1px solid var(--rule);border-radius:12px;background:#fff;
+    margin-top:36px;
+  }
+  @media (max-width:680px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{padding:18px 22px;border-right:1px solid var(--rule-soft)}
+  .stat:last-child{border-right:0}
+  @media (max-width:680px){.stat{border-bottom:1px solid var(--rule-soft)}}
+  .stat dt{font-family:var(--mono);font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px}
+  .stat dd{margin:0;font-size:24px;font-weight:600;letter-spacing:-0.01em}
+
+  /* ── paths ──────────────────────────────────── */
+  .section{padding:64px 0;border-top:1px solid var(--rule)}
+  .sec-head{display:flex;align-items:baseline;gap:18px;margin-bottom:28px}
+  .sec-num{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+  .sec-title{font-size:28px;font-weight:600;letter-spacing:-0.015em;margin:0}
+  .sec-sub{margin-left:auto;color:var(--ink-3);font-size:13.5px}
+
+  .paths-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:760px){.paths-grid{grid-template-columns:1fr}}
+  .path{
+    background:#fff;border:1px solid var(--rule);border-radius:14px;
+    padding:24px;cursor:pointer;
+    transition:border-color .15s, box-shadow .15s, transform .15s;
+    position:relative;
+  }
+  .path:hover{border-color:var(--ink-3)}
+  .path[data-active="true"]{
+    border-color:var(--ink);
+    box-shadow:0 0 0 3px rgba(17,17,16,0.08);
+  }
+  .path .head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .path .badge{
+    width:28px;height:28px;border-radius:6px;background:var(--ink);
+    display:grid;place-items:center;color:#fff;font-family:var(--mono);font-weight:600;font-size:13px;
+  }
+  .path[data-vendor="codex"] .badge{background:var(--warm)}
+  .path[data-vendor="claude"] .badge{background:var(--ink)}
+  .path .vendor{font-family:var(--mono);font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.06em}
+  .path h3{font-size:24px;font-weight:600;letter-spacing:-0.015em;margin:4px 0 4px}
+  .path .flavor{font-size:12.5px;color:var(--ink-3);margin-bottom:16px}
+  .path p{font-size:14px;line-height:1.6;color:var(--ink-2);margin:0 0 18px}
+  .path .barrow{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3);margin-bottom:6px}
+  .path .barrow b{color:var(--ink);font-weight:500}
+  .path .bar{height:6px;background:var(--bg-2);border-radius:999px;overflow:hidden}
+  .path .bar-fill{height:100%;background:var(--ink);border-radius:999px;transition:width .4s}
+  .path[data-vendor="codex"] .bar-fill{background:var(--warm)}
+
+  /* ── compare slider ─────────────────────────── */
+  .compare{
+    margin-top:32px;border:1px solid var(--rule);border-radius:14px;background:#fff;overflow:hidden;
+  }
+  .compare-head{display:flex;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--rule);font-size:13px}
+  .compare-head .label{font-weight:600;display:flex;align-items:center;gap:8px}
+  .compare-head .dot{width:8px;height:8px;border-radius:50%;background:var(--ink)}
+  .compare-head .dot.b{background:var(--warm)}
+  .compare-head .label small{font-weight:400;color:var(--ink-3);margin-left:6px}
+  .compare-body{position:relative;height:340px;background:#0e1010;color:#d8e1cd;font-family:var(--mono);font-size:12.5px;overflow:hidden}
+  .cb-pane{position:absolute;inset:0;padding:18px 22px;line-height:1.65;white-space:pre-wrap}
+  .cb-pane.right{background:#191412;color:#f3e7d8}
+  .cb-pane h4{margin:0 0 6px;font-family:var(--sans);font-size:13px;color:#9aa092;font-weight:500;letter-spacing:0.04em;text-transform:uppercase}
+  .cb-pane.right h4{color:#c8a98c}
+  .cb-pane .line{display:block}
+  .cb-pane .ok{color:#8fd17a}
+  .cb-pane.right .ok{color:#e8c46a}
+  .cb-pane .dim{color:#6e7867}
+  .cb-pane.right .dim{color:#7d6e60}
+  .cb-handle{
+    position:absolute;top:0;bottom:0;width:2px;background:#fff;cursor:ew-resize;z-index:3;
+    box-shadow:0 0 0 1px rgba(0,0,0,.15);
+  }
+  .cb-handle::after{
+    content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:34px;height:34px;border-radius:50%;background:#fff;color:var(--ink);
+    font-weight:700;font-size:14px;display:grid;place-items:center;
+    box-shadow:0 4px 14px -4px rgba(0,0,0,.4);
+  }
+  .cb-clip{position:absolute;inset:0;clip-path:inset(0 50% 0 0);z-index:2;transition:clip-path .04s linear}
+
+  /* ── TOC ─────────────────────────────────────── */
+  .toc{
+    background:#fff;border:1px solid var(--rule);border-radius:14px;overflow:hidden;
+  }
+  .toc-row{
+    display:grid;grid-template-columns:60px 1fr 110px 90px 30px;gap:18px;
+    align-items:center;padding:14px 22px;border-bottom:1px solid var(--rule-soft);
+    cursor:pointer;font-size:14px;
+  }
+  .toc-row:last-child{border-bottom:0}
+  .toc-row:hover{background:var(--bg-2)}
+  .toc-row .n{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+  .toc-row .ttl{font-weight:500}
+  .toc-row .ttl small{display:block;font-size:12.5px;color:var(--ink-3);font-weight:400;margin-top:2px}
+  .toc-row .diff{font-size:11px;color:var(--ink-2);background:var(--bg-2);padding:3px 8px;border-radius:999px;width:max-content}
+  .toc-row .tm{font-family:var(--mono);font-size:12px;color:var(--ink-3);text-align:right}
+  .toc-row .arr{color:var(--ink-3);text-align:right;transition:transform .15s}
+  .toc-row:hover .arr{transform:translateX(3px);color:var(--ink)}
+  .toc-row[data-done="true"] .n::before{content:"✓ ";color:var(--grn)}
+  @media (max-width:720px){
+    .toc-row{grid-template-columns:40px 1fr 30px;gap:12px}
+    .toc-row .diff,.toc-row .tm{display:none}
+  }
+
+  /* ── decision tree ──────────────────────────── */
+  .tree{
+    margin-top:24px;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:24px;
+  }
+  .tree-q{font-size:14px;color:var(--ink-3);margin-bottom:6px}
+  .tree-h{font-size:22px;font-weight:600;letter-spacing:-0.01em;margin:0 0 18px}
+  .tree-opts{display:flex;flex-wrap:wrap;gap:10px}
+  .tree-opt{
+    border:1px solid var(--rule);border-radius:999px;padding:8px 16px;font-size:14px;cursor:pointer;
+    background:#fff;color:var(--ink-2);transition:all .15s;
+  }
+  .tree-opt:hover{border-color:var(--ink-3);color:var(--ink)}
+  .tree-opt.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .tree-result{
+    margin-top:24px;padding:18px 22px;background:var(--bg-2);border-radius:12px;
+    display:flex;gap:18px;align-items:flex-start;
+  }
+  .tree-result.hide{display:none}
+  .tree-pick{
+    flex:0 0 auto;background:var(--ink);color:#fff;border-radius:8px;padding:10px 14px;font-weight:600;font-size:14px;
+  }
+  .tree-pick.codex{background:var(--warm)}
+  .tree-text{font-size:14.5px;line-height:1.6;color:var(--ink-2)}
+  .tree-text b{color:var(--ink);font-weight:600}
+
+  /* ── footer ─────────────────────────────────── */
+  .foot{padding:48px 0 64px;border-top:1px solid var(--rule);font-size:13px;color:var(--ink-3)}
+  .foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:32px}
+  @media (max-width:680px){.foot-grid{grid-template-columns:1fr}}
+  .foot h4{font-size:13px;color:var(--ink);margin:0 0 10px;font-weight:600}
+  .foot a{display:block;color:var(--ink-2);padding:4px 0;font-size:13.5px}
+  .foot a:hover{color:var(--ink)}
+  .foot-meta{display:flex;justify-content:space-between;margin-top:32px;padding-top:18px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:11px}
+
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="#"><span class="mk"></span> cc/tutorial</a>
+    <nav>
+      <a href="#paths" data-i18n="nav-1">Paths</a>
+      <a href="#chapters" data-i18n="nav-2">Chapters</a>
+      <a href="#decision" data-i18n="nav-3">Choose tool</a>
+      <a href="#" data-i18n="nav-4">Changelog</a>
+    </nav>
+    <div class="right">
+      <a href="v1-atelier.html" style="color:var(--ink-3);font-size:12px">↻ atelier</a>
+      <a href="v2-terminal.html" style="color:var(--ink-3);font-size:12px">↻ terminal</a>
+      <span class="lang" id="lang">
+        <button data-lang="zh" class="on">中</button>
+        <button data-lang="en">EN</button>
+      </span>
+    </div>
+  </div>
+</header>
+
+<section class="shell hero">
+  <div class="eyebrow">
+    <span class="pill" data-i18n="pill">Tutorial · v0.1</span>
+    <span data-i18n="eyebrow-rest">Updated 2026 · 09 chapters · 08 interactives</span>
+  </div>
+  <h1 data-i18n="hero-h1">A practical tutorial for <span class="accent">Claude Code</span> & <span class="accent">Codex</span>.</h1>
+  <p class="lede" data-i18n="hero-lede">两条独立的学习路线，覆盖从安装到 PR 工作流的 9 个章节。每个知识点都配 <b>可输入的演示</b>、<b>对比滑块</b>、<b>提示词沙盒</b>、<b>决策树</b> —— 把"和 AI 写代码"变成一个可重复的工程过程。</p>
+
+  <div class="hero-actions">
+    <button class="btn primary" data-i18n="cta-1">开始 Claude Code 路线 →</button>
+    <button class="btn" data-i18n="cta-2">开始 Codex 路线 →</button>
+    <button class="btn" data-i18n="cta-3">用决策树选一个 <span class="kbd">/</span></button>
+  </div>
+
+  <div class="quick-search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+    <input id="qs" placeholder="搜索 — &quot;CLAUDE.md&quot;, &quot;cost&quot;, &quot;mcp&quot; …" />
+    <kbd>⌘K</kbd>
+  </div>
+  <div class="qs-results" id="qs-results" hidden></div>
+
+  <dl class="stats">
+    <div class="stat"><dt data-i18n="s1t">Chapters</dt><dd>09</dd></div>
+    <div class="stat"><dt data-i18n="s2t">Interactives</dt><dd>08</dd></div>
+    <div class="stat"><dt data-i18n="s3t">Read time</dt><dd>~75m</dd></div>
+    <div class="stat"><dt data-i18n="s4t">Last updated</dt><dd>05/09</dd></div>
+  </dl>
+</section>
+
+<section class="shell section" id="paths">
+  <div class="sec-head">
+    <span class="sec-num">01</span>
+    <h2 class="sec-title" data-i18n="paths-title">Two tracks. Pick one to begin.</h2>
+    <span class="sec-sub" data-i18n="paths-sub">Or read both — they are deliberately parallel.</span>
+  </div>
+  <div class="paths-grid" id="paths-grid"></div>
+
+  <!-- compare slider -->
+  <div class="compare">
+    <div class="compare-head">
+      <span class="label"><span class="dot"></span>Claude Code <small data-i18n="cmp-1">(plan-then-edit · same task)</small></span>
+      <span class="label"><span class="dot b"></span>Codex <small data-i18n="cmp-2">(quick agent · same task)</small></span>
+    </div>
+    <div class="compare-body" id="cb-body">
+      <div class="cb-pane left">
+        <h4 data-i18n="cmp-task">TASK · refactor src/utils.ts to use async/await</h4>
+        <span class="line"><span class="dim">[01]</span> reading src/utils.ts (142 lines)</span>
+        <span class="line"><span class="dim">[02]</span> reading 3 test files referencing it</span>
+        <span class="line"><span class="dim">[03]</span> drafting a plan:</span>
+        <span class="line"><span class="dim">     </span>  · convert 7 .then() chains</span>
+        <span class="line"><span class="dim">     </span>  · preserve error semantics (rethrow)</span>
+        <span class="line"><span class="dim">     </span>  · keep public exports identical</span>
+        <span class="line"><span class="ok">[04] ✓ plan ready — apply? (y/N)</span></span>
+        <span class="line"><span class="dim">[05]</span> applied 7 edits</span>
+        <span class="line"><span class="dim">[06]</span> npm test  · 47 pass</span>
+        <span class="line"><span class="ok">[07] ✓ done · 2m 12s · $0.07</span></span>
+      </div>
+      <div class="cb-clip" id="cb-clip">
+        <div class="cb-pane right">
+          <h4 data-i18n="cmp-task-2">TASK · refactor src/utils.ts to use async/await</h4>
+          <span class="line"><span class="dim">→</span> spinning up cloud sandbox</span>
+          <span class="line"><span class="dim">→</span> branched: codex/refactor-utils</span>
+          <span class="line"><span class="dim">→</span> agent: editing src/utils.ts (in-place)</span>
+          <span class="line"><span class="dim">→</span> agent: running pnpm test</span>
+          <span class="line"><span class="dim">→</span> 1 failure · regenerating</span>
+          <span class="line"><span class="dim">→</span> agent: editing src/utils.ts</span>
+          <span class="line"><span class="dim">→</span> pnpm test · all green</span>
+          <span class="line"><span class="ok">→ pushed branch · PR #482 ready for review</span></span>
+          <span class="line"><span class="dim">→</span> 1m 41s · $0.11</span>
+        </div>
+      </div>
+      <div class="cb-handle" id="cb-handle" style="left:50%"></div>
+    </div>
+  </div>
+</section>
+
+<section class="shell section" id="chapters">
+  <div class="sec-head">
+    <span class="sec-num">02</span>
+    <h2 class="sec-title" data-i18n="toc-title">Nine chapters · read in any order</h2>
+    <span class="sec-sub" data-i18n="toc-sub">Click a row to mark it done · saved locally</span>
+  </div>
+  <div class="toc" id="toc"></div>
+</section>
+
+<section class="shell section" id="decision">
+  <div class="sec-head">
+    <span class="sec-num">03</span>
+    <h2 class="sec-title" data-i18n="dt-title">Decision tree · which one for your scenario?</h2>
+    <span class="sec-sub" data-i18n="dt-sub">Two questions. One recommendation.</span>
+  </div>
+  <div class="tree">
+    <div class="tree-q" data-i18n="dt-q1">Question 1 of 2</div>
+    <h3 class="tree-h" data-i18n="dt-h1">你主要在哪里写代码？</h3>
+    <div class="tree-opts" data-q="env">
+      <button class="tree-opt" data-v="local" data-i18n="dt-q1-1">本地 IDE / 终端</button>
+      <button class="tree-opt" data-v="cloud" data-i18n="dt-q1-2">远程服务器 / 云沙盒</button>
+      <button class="tree-opt" data-v="github" data-i18n="dt-q1-3">直接在 GitHub PR 里</button>
+    </div>
+    <div style="margin-top:24px">
+      <div class="tree-q" data-i18n="dt-q2">Question 2 of 2</div>
+      <h3 class="tree-h" data-i18n="dt-h2">你最看重哪一点？</h3>
+      <div class="tree-opts" data-q="prio">
+        <button class="tree-opt" data-v="rigor" data-i18n="dt-q2-1">严谨：每步先 plan 后改</button>
+        <button class="tree-opt" data-v="speed" data-i18n="dt-q2-2">速度：能并行就并行</button>
+        <button class="tree-opt" data-v="hands" data-i18n="dt-q2-3">在场感：我想看每一步</button>
+      </div>
+    </div>
+    <div class="tree-result hide" id="tree-result"></div>
+  </div>
+</section>
+
+<footer class="foot shell">
+  <div class="foot-grid">
+    <div>
+      <h4 data-i18n="foot-h-1">About</h4>
+      <p style="font-size:14px;color:var(--ink-2);max-width:46ch" data-i18n="foot-p">A modern-docs rendering of the same tutorial. Same content, more product-shaped. Try the editorial or terminal versions for very different moods.</p>
+    </div>
+    <div>
+      <h4 data-i18n="foot-h-2">Other directions</h4>
+      <a href="v1-atelier.html">→ Atelier · editorial</a>
+      <a href="v2-terminal.html">→ Terminal · hacker</a>
+      <a href="index.html">↺ side-by-side</a>
+    </div>
+    <div>
+      <h4 data-i18n="foot-h-3">Resources</h4>
+      <a href="#">Claude Code docs</a>
+      <a href="#">Codex docs</a>
+      <a href="#">GitHub repo</a>
+    </div>
+  </div>
+  <div class="foot-meta">
+    <span>cc/tutorial · v0.1 · 2026-05-09</span>
+    <span>Geist Sans + Mono</span>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="v3-studio.js"></script>
+</body>
+</html>

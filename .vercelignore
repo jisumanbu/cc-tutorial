@@ -1,0 +1,27 @@
+# Vercel 上传忽略 — 只让 site/ 上去
+# (vercel.json 的 outputDirectory 已经指向 site/,这里再保险一层)
+
+# Ralph 项目文档(开发用,不属于网站本体)
+RALPH_LOOP.md
+KICKOFF.md
+PERSONAS.md
+STATE.md
+SYLLABUS.md
+REQUIREMENTS.md
+CONTENT_INVENTORY.md
+DESIGN_ANALYSIS.md
+IMPLEMENTATION_LOG.md
+E2E_FEEDBACK.md
+ISSUES.md
+DONE.md
+
+# 设计原型 + 工作目录
+design/
+.claude/
+.worktrees/
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
+*.log

@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+
+# Node (none used by site, 但防止以后引入)
+node_modules/
+*.log
+npm-debug.log*
+
+# Vercel
+.vercel/
+
+# Editor
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+
+# Temp / local
+*.tmp
+*.bak
+
+# Ralph state(历史 transcripts 不应进 repo)
+.claude/ralph-loop.local.md
+.claude/.ralph-loop.local.md
+
+# 本地下载的设计源(Claude Design tar 解压结果,体积大且非源代码)
+design/
