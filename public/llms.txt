@@ -1,0 +1,60 @@
+# cc-tutorial · Claude Code & Codex 双轨实操教程
+
+> 9 章 × 双轨 (Claude Code / Codex) × 3 难度档(beginner / intermediate / advanced)
+> 基于 v2-terminal.html 单页 SPA + assets + public/。LLM agent 索引入口。
+
+## 章节(章节锚点 `#ch-xxx` 都在 site/v2-terminal.html 内)
+
+- ch.01 install — 安装与首次握手 (6 surface 选你的) [/site/v2-terminal.html#ch01-install]
+- ch.02 cli — 第一次握手与三种模式(plan / edit / agent) [/site/v2-terminal.html#ch1]
+- ch.03 prompt — 写好提示词 4 元素(where / what / not / done) [/site/v2-terminal.html#ch03-prompt]
+- ch.04 context — CLAUDE.md / AGENTS.md 项目宪法与多级 scope [/site/v2-terminal.html#ch-context]
+- ch.05 debug — 完整 5 阶段 workflow + verification + SDET 三件套 [/site/v2-terminal.html#ch-flow]
+- ch.06 cmds — 命令速查表(session / edit / inspect / cost / misc) [/site/v2-terminal.html#ch-cmds]
+- ch.06 mcp — MCP / Skill / Hook / Subagent / Plugin 5 机制决策 [/site/v2-terminal.html#ch06-mcp]
+- ch.07 cmpr — Cursor vs CC vs Codex 三方对比 + Cursor migration [/site/v2-terminal.html#ch-cmpr]
+- ch.08 pick — CC 还是 Codex?2 题决策树 [/site/v2-terminal.html#ch-pick]
+- ch.08 cost — 真实成本计算器 + 4 节流杠杆 [/site/v2-terminal.html#ch08-cost]
+- ch.09 pit — 6 大踩坑 + Error Museum 14 张反例(install / auth / runtime) [/site/v2-terminal.html#ch-pit]
+
+## 资产
+
+- cc-team-baseline.zip — 团队接入模板包(settings / hooks / .mcp.json / CLAUDE.md / 3 prompts) [/site/assets/cc-team-baseline.zip]
+- sdet-pack.zip — SDET onboarding 包(anti-vanity / page-object 命名 / CLAUDE.md test-framework template / write-e2e skill / verify.sh) [/site/assets/sdet-pack.zip]
+- capstone-repo.zip — 端到端实战 capstone 项目(R9 Phase E E1) [/site/assets/capstone/capstone-repo.zip]
+- cheatsheet.md — 5 段速查表(prompt / 命令 / hooks / cost / 反例) [/site/assets/cheatsheet.md]
+- llms-full.txt — 逐章详细索引(mental anchor / 双轨命令 / 反例 / reflection) [/public/llms-full.txt]
+
+## 教学法
+
+基于 4 个学术框架设计:
+- Diataxis(Procida 2017)— Tutorial / How-to / Reference / Explanation 四象限
+- Bloom Taxonomy(Anderson 2001 修订版)— Remember / Understand / Apply / Analyze / Evaluate / Create 6 阶
+- Mayer Multimedia Learning — Coherence / Segmenting / Pre-training / Modality 原则
+- ZPD(Vygotsky)— 渐进难度分档 beginner / intermediate / advanced 三档显隐
+
+完整 17 子维评估框架见 `.team-reports/round-9/17-criteria-matrix.md`。
+
+## 双轨核心 mental model(贯穿 9 章的 mental anchor)
+
+1. **"agentic loop = 探索 → 计划 → 执行 → 验证"** — explore-plan-implement-commit(CC)= 4 元素 + Done when(Codex)
+2. **"context 是稀缺资源"** — 200k token 不是不够,而是堆满后质量下降。/clear / /compact / subagent / worktree 都是 context 控制术
+3. **"5 机制 = 同一概念双轨对应"** — CLAUDE.md(CC)≈ AGENTS.md(Codex)/ Skill / MCP / Subagent / Hook(双轨概念一致只是文件位置 + 配置语法不同)
+
+## 难度档过滤(URL params + tweaks 面板)
+
+- `?level=beginner` — 只显小白档(`<small>`提示 / 5 分钟首次成功 / 安全默认值)
+- `?level=intermediate` — 中级档(完整 slash 命令 / 多文件 scope / 4 节流杠杆)
+- `?level=advanced` — 进阶档(企业部署 / SDET 专属 / capstone / 5 机制矩阵)
+
+## 双轨过滤
+
+- `?vendor=claude` — 只显 Claude Code 段
+- `?vendor=codex` — 只显 Codex 段
+- 默认 `cc | codex` 双显并排,渐进披露
+
+## 在线浏览
+
+http://localhost:8765/site/v2-terminal.html
+
+或本地 `python3 -m http.server 8765`。

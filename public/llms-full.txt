@@ -1,0 +1,1001 @@
+# cc-tutorial · llms-full.txt · 逐章详细索引
+
+> 9 章 × 双轨 × 3 档 完整 IA。LLM agent 一次拉到全部 mental anchor / 关键 commands / 反例 / reflection prompts。
+> 内容基于 site/v2-terminal.html 真实 lead 段、`<h3>` heading、check yourself 反思 prompt、Error Museum 反例。
+> Version: 2026-05-09 (R9 Phase E E3 出品)
+
+═══════════════════════════════════════════════════════════════════
+# ch.01 install · 安装与首次握手
+═══════════════════════════════════════════════════════════════════
+
+## 难度: beginner / intermediate / advanced(3 档全覆盖)
+## 双轨: claude-code / codex
+## 章节锚点: /site/v2-terminal.html#ch01-install
+
+## 学习目标
+
+- beginner: 选 surface · 5 分钟跑通第一句对话(默认推荐 Web 版,0 安装)
+- intermediate: 配置初始化(/init 生成 CLAUDE.md / AGENTS.md)+ 安装方式选择(自动更新 vs 版本控制)
+- advanced: 企业部署(managed policy + permissions allowlist + sandbox 三件套)+ MDM / Group Policy
+
+## Mental anchor
+
+> "Claude Code = 6 surface 的统一引擎"
+
+CC 不是单一 CLI,而是 6 个 surface(终端 / VS Code / JetBrains / 桌面应用 / 网页 / iOS)的统一引擎。所有 surface 共享同一份 CLAUDE.md / settings / MCP 配置——你只需要选一个开始。
+
+Codex 走另一条路:嵌入 ChatGPT 订阅(Plus / Pro / Business / Edu / Enterprise),浏览器登录就是它,30 秒到第一句对话。
+
+## 关键 commands(双轨)
+
+### Claude Code(beginner / intermediate)
+
+```
+# 3 种安装方式
+curl -fsSL https://claude.ai/install.sh | bash       # Native(自动更新,推荐)
+brew install --cask claude-code                       # macOS Homebrew
+winget install Anthropic.ClaudeCode                  # Windows WinGet
+
+# 启动 + 登录
+claude                                                # 启动 + 自动浏览器登录
+/login                                                # 切账号
+/init                                                 # 生成 CLAUDE.md(38 行 starter)
+```
+
+### Codex(beginner / intermediate)
+
+```
+npm i -g @openai/codex
+codex                                                 # 启动
+codex login                                           # ChatGPT 账号登录
+codex login --with-api-key                            # 从 stdin 读 OpenAI API key
+/init                                                 # 生成 AGENTS.md(结构 ≈ CLAUDE.md)
+```
+
+### Claude Code(advanced 企业)
+
+```
+# Managed policy(用户无法覆盖)
+/Library/Application Support/ClaudeCode/CLAUDE.md     # macOS
+/etc/claude-code/CLAUDE.md                            # Linux
+C:\Program Files\ClaudeCode\CLAUDE.md                 # Windows
+
+# Sandbox / permissions
+/permissions                                          # 看当前规则
+/sandbox                                              # 切沙盒模式
+
+# 第三方云
+# 登录时选 Bedrock / Vertex AI / Microsoft Foundry
+```
+
+### Codex(advanced 企业)
+
+```
+codex --profile work                                  # profile 切换
+codex --sandbox read-only                             # 只读探索
+codex --sandbox workspace-write                       # 默认 · 仅当前工作树可写
+codex --sandbox danger-full-access --yolo             # 关沙盒(需 --yolo)
+codex execpolicy -r my-rules.toml <cmd>               # 沙盒规则验证
+codex app-server --listen ws://0.0.0.0:8080           # 远程 app-server
+codex cloud exec "重构 authentication"                # 云端长任务
+```
+
+## 反例(对应 ch.09 pitfall)
+
+- `command not found: claude` → ch.09 pitfall 07 (PATH 没加,加 ~/.local/bin 到 PATH)
+- `curl: (56) Failure writing` → ch.09 pitfall 08 (网络断,重试或换 Homebrew)
+- `TLS connect error` → ch.09 pitfall 09 (CA 证书过期)
+- `Killed` (低内存 Linux) → ch.09 pitfall 10 (≥ 4GB RAM 否则 OOM)
+- shell 命令搞错(PowerShell vs CMD)→ ch.09 pitfall 11
+
+## Reflection prompts
+
+- beginner: 你为什么选了那个 surface?能用一句话复述"Claude Code = 6 surface 统一引擎"吗?(ch.04 上下文管理之前最值得的 30 秒)
+- intermediate: 看了 `/init` 生成的 CLAUDE.md(38 行),哪 1 件是 Claude 自己读代码也猜不到的?那就是必写的。
+- advanced: 你团队部署 5 项(managed / devcontainer / 第三方云 / LLM Gateway / sandbox),先做哪一项?MDM 配 managed policy 和 permissions allowlist,哪个能先验证小规模团队能用?
+
+═══════════════════════════════════════════════════════════════════
+# ch.02 cli · CLI 第一次握手
+═══════════════════════════════════════════════════════════════════
+
+## 难度: beginner / intermediate / advanced
+## 双轨: claude-code / codex
+## 章节锚点: /site/v2-terminal.html#ch1
+
+## 学习目标
+
+- beginner: /help · /init · /clear · plan/edit/agent 三种模式(Shift+Tab 切换)
+- intermediate: 完整 slash 命令(CC ≈ 15 个 / Codex 30+)+ 模式决策树(单/多文件 × 低/高风险)
+- advanced: 自定义 + 并行 + 自动化(Keybindings / Statusline / Worktree / PR 续会话 / Skills + Hooks)
+
+## Mental anchor
+
+> "CLI 不一样:你必须问它你能做什么"
+
+GUI 把"我能做什么"摆在你眼前。CLI 必须 `/help` 问。听起来令人沮丧——其实是它的解放。一旦你掌握 `/help`,整个工具的版图缓缓展开。
+
+> "plan = 想 / edit = 改 / agent = 闭环全自动"
+
+3 模式 1 句话理解。Shift+Tab 切换。先用 edit(默认),不熟悉时切 plan(只想不动文件)。
+
+## 关键 commands(双轨)
+
+### Claude Code beginner 6 命令(90% 场景覆盖)
+
+```
+claude                  # 启动交互会话
+/help                   # 列所有命令(忘了什么都先 /help)
+/init                   # 生成 CLAUDE.md(项目初始化)
+/clear                  # 清空对话历史(任务切换前先清)
+/cost                   # 查本次 token 花销
+/diff                   # 看待应用的修改
+```
+
+### Claude Code intermediate(完整 slash)
+
+```
+/agents                 # 管理 subagent(列 / spawn / 切线程)
+/commit                 # Claude 自动写 commit message + push
+/compact                # 摘要式压缩历史(184k → ~40k tokens)
+/loop                   # CLI 内调度,定时重跑同一个 prompt
+/resume 或 claude -r    # picker 选历史会话续
+/rewind 或 Esc Esc      # 回滚到任意 checkpoint
+
+# 续会话
+claude -c                            # 续最近
+claude -r                            # 选历史
+claude --from-pr 1234                # 续 PR(自动 checkout + 加载 PR 描述)
+
+# 非交互(管道 / CI)
+tail -200 app.log | claude -p "Slack me on anomalies"
+git diff main --name-only | claude -p "review for security issues"
+```
+
+### Codex 30+ slash 命令(显式状态化)
+
+```
+/personality friendly|pragmatic|none    # Codex 独有"语气"控件
+/goal "重构登录"                         # 显式任务目标(支持 pause/resume/clear)
+/agent                                  # 切 agent thread(多线程并行)
+/side / /fork / /new                    # 临时旁路 / 分叉同上下文 / 完全新会话
+/review                                 # 看工作树变更
+/permissions                            # 改本次会话批准粒度
+/fast on                                # 切快速模式(GPT-5-mini)
+```
+
+### Claude Code advanced 4 件套
+
+```
+~/.claude/keybindings.json              # 自定义 Shift+Tab/Esc Esc 等
+claude --statusline ./my-statusline.sh  # 自定义底栏
+claude --worktree feature-auth          # 独立 git checkout
+claude --from-pr 1234                   # PR 续会话
+```
+
+### Codex advanced 5 件套
+
+```
+codex --profile work                    # profile 切换
+codex execpolicy -r rules.toml <cmd>    # 沙盒规则验证
+codex completion zsh                    # Tab 补全
+codex cloud exec "..."                  # 云端长任务
+/keymap                                 # TUI 内重映射快捷键
+```
+
+## 反例
+
+- 任务切换没 /clear → ch.09 pitfall 05 上下文爆表(184k / 200k token)
+- 默认在 edit 模式跑高风险任务 → 应切 plan mode 先想后改
+- CC 用 Tab 队列 → CC 没等价机制,改用 /loop
+
+## Reflection prompts
+
+- beginner: 三个命令(/help / /init / /cost)分别在解决什么问题?(发现 / 启动 / 监控)
+- intermediate: 用一句话复述 plan / edit / agent 三模式各用在什么场景。如果只能记一个 slash 命令,会是哪个?
+- advanced: 明天最先用 5 件套(profile / execpolicy / completion / cloud tasks / keymap)的哪一个?为什么?
+
+═══════════════════════════════════════════════════════════════════
+# ch.03 prompt · 写好一句话胜过一千行
+═══════════════════════════════════════════════════════════════════
+
+## 难度: beginner / intermediate / advanced
+## 双轨: claude-code / codex
+## 章节锚点: /site/v2-terminal.html#ch03-prompt
+
+## 学习目标
+
+- beginner: prompt 4 元素(where / what / not / done)+ 实时 0/4 评分
+- intermediate: 验证元素的 4 种形式(测试 / 截图对比 / 期望输出 / 4 元素 + Done when)
+- advanced: prompt 工程模式(few-shot / chain-of-thought / 引导对话)+ 团队 prompt library
+
+## Mental anchor
+
+> "好提示词是给 AI 同事的'工单',不是搜索框查询"
+
+至少回答 4 件事:
+- `where`(文件、范围)
+- `what`(症状或目标)
+- `not`(约束)
+- `done`(验收)
+
+CC best-practices 称为"specific & restrained";Codex 称为 "4 元素 + Done when",同一思路。
+
+## 关键 commands / 范例
+
+### Bad prompt(score 1/5)
+
+```
+help me fix the login page bug
+# Missing: symptom · repro · file · expected outcome
+```
+
+### Good prompt(score 5/5)
+
+```
+Login page (src/auth/Login.tsx): clicking "Sign in" does nothing in Safari, works in Chrome.
+Network tab shows the request never fires.
+Locate the cause first; propose a minimal fix — do not refactor.
+After applying, run npm test and confirm auth.spec.ts passes.
+
+# Hits: file · symptom · contrast · constraint · acceptance
+```
+
+### 4 元素填空模板(pb4 sandbox)
+
+```
+where: src/auth/Login.tsx
+what:  clicking Sign in does nothing in Safari, works in Chrome
+not:   do not refactor the rest of the file
+done:  npm test passes; auth.spec.ts green
+```
+
+## 反例
+
+- "帮我修一下登录" → score 1/5(没说哪个登录 / 什么症状 / 什么约束 / 怎么算修好)
+- "帮我重构" → 触发 pitfall 02 沉默重构(改了远超你要求的代码)
+- 没写 verification → 触发 pitfall 06 过度信任(它说 OK 应该就 OK 吧)
+
+## Reflection prompts
+
+- beginner: 你最近一次 prompt 缺哪一元素(where / what / not / done)?补哪一个最容易立即提升结果质量?
+- intermediate: verification 是最高杠杆事(best-practices 原话)。你 prompt 默认带哪种 verification(测试 / 截图 / 期望输出)?
+- advanced: 你团队 prompt library 里 5 个最常用的,哪几个是 4 元素齐全的?哪几个还在凑合?
+
+═══════════════════════════════════════════════════════════════════
+# ch.04 context · CLAUDE.md / AGENTS.md 项目宪法
+═══════════════════════════════════════════════════════════════════
+
+## 难度: beginner / intermediate / advanced
+## 双轨: claude-code / codex
+## 章节锚点: /site/v2-terminal.html#ch-context
+
+## 学习目标
+
+- beginner: 一句话生成(/init),200 行硬上限,最重要写"不要碰的地方"和"测试怎么跑"
+- intermediate: 多级 scope(CC 4 级 / Codex 3 级)+ @path import + .claude/rules/ 路径作用域
+- advanced: 节流 + auto memory(Auto memory v2.1.59+)+ /compact + /rewind + InstructionsLoaded hook
+
+## Mental anchor
+
+> "CLAUDE.md = 加入项目第一天给新同事的备忘录"
+
+每个会话开始时,CC / Codex 读取仓库根的 CLAUDE.md。把它当作给新同事的备忘录:栈、约定、不要碰的地方。
+
+> "200 行硬上限不是建议,是经验值"
+
+如果 CLAUDE.md 太长,Claude 会忽略一半(best-practices 原话)。所以拆 .claude/rules/ 路径作用域 + 移到 skills 按需加载。
+
+## 关键 commands(双轨)
+
+### CLAUDE.md 4 级 scope(CC,优先级从高到低)
+
+```
+① /Library/Application Support/ClaudeCode/CLAUDE.md   # Managed policy(企业 IT 强制 · 最高)
+② ./CLAUDE.local.md                                   # 项目本地 override(gitignore)
+③ ./CLAUDE.md 或 ./.claude/CLAUDE.md                  # Project root(团队 share,git 提交)
+④ ~/.claude/CLAUDE.md                                  # User 跨项目偏好(被项目 override)
+```
+
+CC 启动时沿目录树往上 walk,所有找到的拼接成 context(filesystem root → cwd 顺序)。
+
+### AGENTS.md 3 级 scope(Codex)
+
+```
+~/.codex/AGENTS.md                                    # User global
+.codex/AGENTS.md 或 repo 根 AGENTS.md                  # Repo
+子目录的 AGENTS.md                                     # Subdirectory(覆盖父级)
+```
+
+Codex 没有 CC 的 managed policy 等价。**用 profile 实现近似**:codex --profile work 切换。
+
+### @path import
+
+```
+@README.md                                            # 5 跳上限,启动时全部展开
+@~/.claude/my-prefs.md
+```
+
+### .claude/rules/ 路径作用域
+
+```
+# 文件 frontmatter:
+paths: ["src/api/**/*.ts"]                            # 只在 Claude 读匹配文件时加载
+```
+
+### Auto memory(CC v2.1.59+)
+
+```
+~/.claude/projects/<project>/memory/MEMORY.md        # Claude 自己写笔记
+# 前 200 行 / 25KB 每会话加载
+# 用户纠错 / 偏好会自动累积,不用手写
+```
+
+## 范例 CLAUDE.md 段(50 行)
+
+```md
+# Project: <NAME>
+
+## stack
+- React 18 + TypeScript, Vite, TanStack Router
+- Backend: Hono on Cloudflare Workers, D1
+- Tests: Vitest + Playwright
+
+## conventions
+- Imports use "@/..." aliases — never "../../"
+- Tailwind + cva variants; no styled-components
+- Co-locate tests as *.test.ts next to source
+
+## do not touch
+- /migrations/* — generated, edit schema.ts instead
+- /src/vendor/legacy-*.ts
+- .env, wrangler.toml secrets
+
+## commands
+- dev: "pnpm dev"
+- test: "pnpm vitest run"
+- deploy: "pnpm wrangler deploy"
+```
+
+## 反例
+
+- 写 CLAUDE.md 把 Claude 自己读代码就能猜到的写进去 → 浪费 context
+- 不写"不要碰的地方"→ AI 顺手把 generated 文件 / vendor / secrets 改了
+- CLAUDE.md > 200 行 → Claude 忽略一半
+- 双写 CLAUDE.md + AGENTS.md → Anthropic 已认可 AGENTS.md 兼容,统一用 AGENTS.md 比双写实际
+
+## Reflection prompts
+
+- beginner: 看完范例 CLAUDE.md,你这个 repo 必须告诉 AI 的 1 件事是什么?Claude 自己读代码能猜到吗?(能 → 不要写,猜不到 → 必写)
+- intermediate: CC 4 级 scope 你团队最该用哪 1 级?Local 个人 override 还是 Project root 团队 share?
+- advanced: Auto memory 累积 200 行后会自动 archive。你打算多久 review 一次 ~/.claude/projects/<project>/memory/MEMORY.md?
+
+═══════════════════════════════════════════════════════════════════
+# ch.05 debug · 5 阶段 workflow + verification + SDET 三件套
+═══════════════════════════════════════════════════════════════════
+
+## 难度: beginner / intermediate / advanced
+## 双轨: claude-code / codex
+## 章节锚点: /site/v2-terminal.html#ch-flow
+
+## 学习目标
+
+- beginner: 看一次失败弧线(测试 FAIL → 回头读代码 → 找根因 → 加 mutex → ✓ PASS)
+- intermediate: explore-plan-implement-commit + verification 4 阶段(CC)/ 4 元素 + Done when + subagent 分解(Codex)
+- advanced: SDET 专属:anti-vanity-test 三件套(failure-first / AI 自查 / 边界对照)+ page object / fixture 喂给 AI
+
+## Mental anchor
+
+> "测试失败 → 不要再试,先回头读代码"
+
+真实的修 bug 不是一次成功——是失败 → 诊断 → 修复。第 1 次猜错 → 测试 FAIL → 不要再试,先回头读 30 秒代码。
+
+> "verification 是最高杠杆事"(best-practices 原话)
+
+每个 prompt 必须告诉 Claude/Codex 怎么验证自己干对了。3 种 verification:
+- 测试("实现 X,跑 Y test 套件,修失败")
+- 截图对比("做这个 UI,截图对比给定原图,列差异修")
+- 期望输出("validateEmail: user@example.com=true / invalid=false")
+
+## 关键 commands / workflow
+
+### CC 4 阶段循环(intermediate)
+
+```
+1. Explore(plan mode)— 让 Claude 读不动文件,先理解
+2. Plan — 基于探索写实施计划,Ctrl+G 在编辑器改 plan
+3. Implement — 切默认 mode 跑 plan,内嵌测试
+4. Commit — 描述性 message + 开 PR
+```
+
+### Codex 4 元素 + subagent(intermediate)
+
+```
+"Done when:" 元素 = verification(没写就是没真要求 AI 验证)
+/agent                           # 切 agent thread 多线程并行
+"用 subagent 调查 src/auth/Login.tsx 的 race condition"
+/review                          # 同会话 Writer/Reviewer 单 thread
+```
+
+### SDET anti-vanity 三件套(advanced)
+
+```
+件 1 · failure-first
+  你写应该失败的测试 → AI 改代码让测试通过(不要改测试本身)
+  AI 没法绕过去——只能真改逻辑
+  通过标准: AI 改代码后测试绿,git diff <test-file> = 0
+
+件 2 · AI 自查 prompt 模板(直接复制用)
+  审查这个测试文件,标记可能是 vanity test 的断言:
+  1. 断言只检查"返回值不为 null/undefined"
+  2. 测试 mock 但没测被 mock 的接口的真实行为
+  3. assert 的值是测试自己 setup 的(循环引用)
+  4. catch 块吞掉错误后断言 true
+  5. snapshot 测试但 snapshot 是 AI 自动生成的(没人审过)
+
+件 3 · 边界用例对照表
+  6 类:null / undefined / 空数组 / 空字符串 / 超大输入 / Unicode emoji RTL / 并发 race / 网络错(503/timeout)
+  每类 ≥1 个测试 case
+```
+
+### Page object 命名 + AGENTS.md 喂给 AI
+
+```
+## test framework(CC 用 CLAUDE.md / Codex 用 AGENTS.md 加这一段)
+- Playwright + page object pattern at tests/poms/
+- Use LoginPage.login(email, password) instead of raw page.fill()
+- Custom fixture: authedPage (auto-login as testuser@x.com)
+- Don't write new fixtures — extend existing ones in fixtures/
+```
+
+### Codex SDET skill
+
+```
+# .agents/skills/write-e2e/SKILL.md
+---
+name: write-e2e
+description: Write Playwright E2E using our page objects
+---
+1. 读 tests/poms/ 下所有 page object class
+2. 用 page object 方法写测试,不要 raw selector
+3. 默认用 authedPage fixture(自动登录)
+4. 跑 npx playwright test --headed,看是否真在测预期 UI
+5. 跑完用 anti-vanity prompt 模板自查
+```
+
+## 反例
+
+- "fake-green":测试通过 = 没有 throw,不等于行为正确
+- "assertion-shaped log":console.log(result) 不是 assert
+- "mock-too-much":把被测函数本身也 mock 了(测了个寂寞)
+- pitfall 03 假绿测试:AI 改测试让它过,而不是改代码 → prompt 加"修代码,不要碰 test 文件"
+
+## Reflection prompts
+
+- beginner: 你最近一次修 bug,是不是第 1 次猜错?当时如果不再急着试第 2 个修复,而是回头读 30 秒代码,会不会更快?
+- intermediate: explore-plan-implement-commit 4 阶段,哪一阶段你最容易跳过?跳过它你最近一次返工花了多久?
+- advanced: anti-vanity-test 三件套(failure-first / AI 自查 / 边界对照),你团队明天最先采纳哪一招?用哪个 prompt 模板能复制粘贴上手?
+
+## 资产链接
+
+- /site/assets/sdet-pack.zip — SDET onboarding 包(本章 advanced 段下载链接)
+
+═══════════════════════════════════════════════════════════════════
+# ch.06 cmds · 命令速查表
+═══════════════════════════════════════════════════════════════════
+
+## 难度: beginner / intermediate(reference)
+## 双轨: claude-code / codex
+## 章节锚点: /site/v2-terminal.html#ch-cmds
+
+## 学习目标
+
+- 速查 5 类命令:session / edit / inspect / cost / misc
+- 试一次胜过看十次
+
+## Mental anchor
+
+> "速查表只是地图。真正记得住的是你在某次卡壳时第一次发现某个命令救了你"
+
+所以从今天开始,遇到一个用一个。
+
+## 关键 commands 5 类(双轨各列)
+
+### session(会话管理)
+
+- CC: claude / claude -c / claude -r / claude --from-pr / /resume / /clear / /compact / /rewind
+- Codex: codex / /goal / /side / /fork / /new / /personality
+
+### edit(代码改动)
+
+- CC: /diff / /commit / /agent / /loop
+- Codex: /review / /apply
+
+### inspect(诊断)
+
+- CC: /status / /permissions / /agents / /mcp list
+- Codex: /status / /permissions
+
+### cost
+
+- CC: /cost
+- Codex: /status(包含 token 估算)
+
+### misc
+
+- CC: /init / /help / /skills / /sandbox
+- Codex: /init / /help / /keymap / /fast
+
+## Reflection prompts
+
+- 速查表只是地图,你在某次卡壳时第一次发现某个命令救了你——是哪个?
+
+═══════════════════════════════════════════════════════════════════
+# ch.06 mcp · MCP / Skills / Hooks / Subagents 5 机制决策
+═══════════════════════════════════════════════════════════════════
+
+## 难度: beginner / intermediate / advanced
+## 双轨: claude-code / codex
+## 章节锚点: /site/v2-terminal.html#ch06-mcp
+
+## 学习目标
+
+- beginner: MCP 是什么 + 1 个例子(GitHub MCP 一行命令开通)
+- intermediate: 配置文件并排(CC JSON / Codex TOML)+ scope 优先级 + OAuth / STDIO / HTTP 三种 server 类型
+- advanced: 5 机制决策矩阵 + 5 机制 context 成本对比 + 组合模式
+
+## Mental anchor
+
+> "5 机制是 industry-emerging standard,概念双轨对应"
+
+CLAUDE.md / Skill / MCP / Subagent / Hook(+ Plugin 打包层)— 互补 5 机制,只在文件位置 / 配置语法 / 命令前缀不同。学一套 mental model 就能两边用。
+
+> "MCP 把 AI 没法直接看到的外部数据'桥接'进来"
+
+GitHub issues / Slack 消息 / 数据库 / Figma 设计稿。一行命令开通。
+
+> "组合模式":CLAUDE.md 写"全局规则" + Skill 装"工作流" + MCP 接"外部数据" + Hook 守"必须发生的事" + Subagent 隔离"会撑爆 context 的研究"
+
+## 关键 commands(双轨)
+
+### MCP add(beginner)
+
+```
+# CC
+claude mcp add github
+claude mcp list
+
+# Codex
+codex mcp add github
+codex mcp login <name>           # OAuth 流(callback port)
+```
+
+### CC settings.json(intermediate JSON)
+
+```json
+{
+  "mcpServers": {
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp"],
+      "env": { "LOCAL_TOKEN": "..." }
+    }
+  }
+}
+```
+
+### Codex config.toml(intermediate TOML)
+
+```toml
+[mcp_servers.context7]
+command = "npx"
+args = ["-y", "@upstash/context7-mcp"]
+
+[mcp_servers.context7.env]
+LOCAL_TOKEN = "..."
+
+# HTTP server
+[mcp_servers.figma]
+url = "https://mcp.figma.com/mcp"
+bearer_token_env_var = "FIGMA_OAUTH_TOKEN"
+```
+
+### 5 机制 context 成本对比(advanced)
+
+| 机制 | 何时加载 | context 成本 |
+|---|---|---|
+| CLAUDE.md | 会话启动 | 每个请求 |
+| Skill | 启动(描述)+ 调用时(全文) | 低(描述每请求) |
+| MCP | 启动(工具名)+ 用时(schema) | 低(到工具用时) |
+| Subagent | spawn 时 | 隔离(0 主会话开销) |
+| Hook | 事件触发 | 0(除非返回输出) |
+
+### 5 机制决策树(advanced)
+
+```
+触发场景 → 推荐机制
+- 同样错误 Claude 重复犯 2 次 → CLAUDE.md(写下来)
+- 反复打同一个 prompt → Skill(打包成 slash)
+- 数据 Claude 看不到 → MCP(桥接外部)
+- 探索任务输出会撑爆 context → Subagent(隔离)
+- 某操作每次必须发生 → Hook(强制触发)
+- 另一仓库要相同配置 → Plugin(打包共享)
+```
+
+## 反例
+
+- 把 prompt 当 CLAUDE.md(每次会话重复)→ 应该升级 Skill
+- 用 MCP 装本地数据(已有 fs)→ 浪费,直接 ls / cat 即可
+- Hook 写复杂业务逻辑 → 应该 fail-fast,业务在 Skill / Subagent
+
+## Reflection prompts
+
+- beginner: MCP 一行命令(claude mcp add github)开通 GitHub。如果没 MCP 你需要手动复制 issue 文字给 Claude——你愿意接受这个 trade-off 吗?
+- intermediate: JSON 还是 TOML 配 MCP server,你团队会选哪种?(强迫做一次决策——格式选择是 surface 哲学的体现)
+- advanced: 5 机制你已经用了几个?最该立即上的 1 个是哪个?(常见答案是 Hook,因为"必须发生的事"是 review 红线)
+
+## 资产链接
+
+- /site/assets/cc-team-baseline.zip — 团队接入模板包(本章 intermediate+advanced 下载链接)
+
+═══════════════════════════════════════════════════════════════════
+# ch.07 cmpr · Cursor vs CC vs Codex 三方对比 + Cursor migration
+═══════════════════════════════════════════════════════════════════
+
+## 难度: intermediate / advanced
+## 双轨: claude-code / codex(对照 Cursor)
+## 章节锚点: /site/v2-terminal.html#ch-cmpr
+
+## 学习目标
+
+- 一个 PR 任务在三个工具里的样子(同任务三方对比)
+- Cursor migration table:Cursor 用法 → CC/Codex 等价
+
+## Mental anchor
+
+> "Cursor diff 优先,CC plan 优先"
+
+Cursor 把 AI 嵌进编辑器,**diff 优先**——你看到代码再决定接不接受。
+Claude Code 是终端 agent,**计划优先**——它先把"打算干什么"写出来给你审。
+
+前者快,后者稳。复杂改动选后者,体力活选前者。
+
+> "Codex 把状态显式 surface 化"
+
+对比 CC 的 invisible default 风格,Codex 把每个状态(personality / goal / sandbox / profile)都暴露成 slash 命令。
+
+## 关键 commands / workflow
+
+### CC plan-then-edit(同 PR 任务)
+
+```
+$ claude
+> add pagination to /api/users
+  …reading routes/users.ts, db/queries.ts
+
+▸ plan (read-only · no writes yet)
+  1. extend listUsers(limit, cursor) in db/queries.ts
+  2. decode cursor: base64 → ISO date
+  3. query: where createdAt < decoded · order desc
+  4. encode last row's createdAt → next cursor
+  5. update OpenAPI spec + add 2 tests
+
+approve plan? [y/N/edit] y
+
+✓ db/queries.ts          +18 -3
+✓ routes/users.ts        +12 -1
+...
+$ /commit
+  feat(users): cursor pagination
+```
+
+### Cursor inline diff(同 PR 任务)
+
+```
+⌘L add pagination to /api/users ↵
+
+⊙ generating diff for routes/users.ts
+⊙ generating diff for db/queries.ts
+
+routes/users.ts
++ const limit = parseInt(req.query.limit) || 20;
++ const cursor = req.query.cursor as string;
+- res.json(await listAll());
+
+[ accept all ]  [ accept this ]  [ reject ]
+```
+
+### Cursor → CC/Codex migration table(advanced)
+
+| Cursor | CC | Codex |
+|---|---|---|
+| Cmd+L (chat) | `claude` 启动 | `codex` 启动 |
+| Cmd+K (inline edit) | edit mode 默认 | edit + /side |
+| @file reference | @path import | @path |
+| Composer Agent | /agents subagent | /agent thread |
+| Apply All | edit + /commit | apply + git commit |
+| Composer terminal | claude --bash | codex shell |
+
+## 反例
+
+- Cursor 习惯 accept-all → CC 用 plan mode 强制审计划
+- Cursor 用 Cmd+L 一次问一题 → CC subagent 适合长 research,不要把 long task 塞主会话
+
+## Reflection prompts
+
+- intermediate: 同任务两边跑一次,你哪种更快出结果?哪种 review 压力小?
+- advanced: 你团队从 Cursor 迁到 CC/Codex,migration table 哪 4 行最先教?
+
+═══════════════════════════════════════════════════════════════════
+# ch.08 pick · CC 还是 Codex?2 题决策
+═══════════════════════════════════════════════════════════════════
+
+## 难度: beginner(decision)
+## 双轨: claude-code / codex
+## 章节锚点: /site/v2-terminal.html#ch-pick
+
+## 学习目标
+
+- 2 题决策树:任务规模 + 主要工作类型 → CC 或 Codex 推荐
+
+## Mental anchor
+
+> "这俩工具不是替代关系"
+
+回答下面两个问题,告诉你这次任务该走哪条路。
+
+## 决策矩阵
+
+```
+q1 / 任务规模: 1-2 文件 / 3-8 文件 / 10+ 文件 跨整个仓库
+q2 / 工作类型: 重构 / 新功能 / 查 bug / 看懂别人代码
+
+10+ 文件 + 重构  → CC(plan 优先,sub-agent 分解)
+1-2 文件 + bug 体力活 → Cursor 或 Codex /side(快)
+3-8 文件 + 新功能 → CC + worktree 并行
+看懂别人代码     → Codex /side 边读边问
+```
+
+## Reflection prompts
+
+- 你最近 3 个任务,如果按 q1+q2 决策,你之前用对工具了吗?
+
+═══════════════════════════════════════════════════════════════════
+# ch.08 cost · 真实成本计算器 + 4 节流杠杆
+═══════════════════════════════════════════════════════════════════
+
+## 难度: beginner / intermediate / advanced
+## 双轨: claude-code / codex
+## 章节锚点: /site/v2-terminal.html#ch08-cost
+
+## 学习目标
+
+- beginner: /cost 看花费 + 订阅决策(Pro $20 / Max $100 / ChatGPT Plus $20 含 Codex)
+- intermediate: 4 节流杠杆(精简 prompt / 模型选择 / Cache hit / 并行 worktree)
+- advanced: 真实成本计算器(团队 size → 月度 $)+ team plan 决策
+
+## Mental anchor
+
+> "Token 是最贵的资源 — 不是钱,是 context"
+
+成本控制本质上是 context 控制 — context 满了 = 性能下降,token 烧光是结果不是原因。
+
+## 关键 commands(双轨)
+
+### CC /cost(beginner)
+
+```
+Session · started 14:02 (37 min ago)
+  input  tokens   18 422   $0.055
+  output tokens    9 108   $0.137
+  cache  reads    24 311   $0.007
+  total                    $0.199
+```
+
+### Codex /status(beginner)
+
+```
+/status
+  model: gpt-5
+  reasoning: medium
+  messages used: 28 / 100  (5h window)
+  cloud tasks: 4 / 60
+  ChatGPT Plus · $20/mo
+```
+
+### CC 4 节流杠杆(intermediate · best-practices 原话)
+
+1. **精简 prompt**:Goal/Context/Constraints/Done when 4 元素,不要废话
+2. **模型选择**:Sonnet 4.6(平衡) / Opus 4.7(复杂) / Haiku 4.5(便宜 + 长 context)。boilerplate 用 Haiku 省 5x token
+3. **Cache hit 优化**:CLAUDE.md / 系统 prompt 不变 → cache 读取 $0.0003/1k token(input 价 1/4)。"项目宪法稳定"是省钱的
+4. **并行 worktree 节省 context**:不同任务用不同 worktree,各自 context 短而干净
+
+### 订阅决策(beginner)
+
+- 1-2 次/周 → Claude Pro $20(Sonnet 主力 + Haiku 长任务)
+- 每天用 → Claude Max $100(5x quota)
+- 已订 ChatGPT Plus → Codex 是免费送的(Plus quota 内)
+
+## 反例
+
+- 用 Pro/Max 给团队 8 人共享 → 违 ToS,被销售挑战会打脸 → 应上 Team plan $25/seat
+- 跑 boilerplate 用 Opus 4.7 → 浪费,boilerplate 用 Haiku 5x 便宜
+- CLAUDE.md 频繁改 → cache 失效,每次重新付 input 价
+
+## Reflection prompts
+
+- beginner: 敲一次 /cost(CC)或 /status(Codex),看你刚才一次会话花了多少。那个数字让你心安还是慌?如果慌——说明你真在用,该上 plan 了。
+- intermediate: 4 节流杠杆,你团队最先上哪一个?Cache hit 优化(CLAUDE.md 稳定)是 0 成本但很多团队没意识到。
+- advanced: 团队 8 人 plan,Pro/Max 共享 vs Team $25/seat,从 ToS 风险看哪个更安全?
+
+═══════════════════════════════════════════════════════════════════
+# ch.09 pit · 6 大踩坑 + Error Museum 14 张反例
+═══════════════════════════════════════════════════════════════════
+
+## 难度: intermediate / advanced(cautionary)
+## 双轨: claude-code / codex
+## 章节锚点: /site/v2-terminal.html#ch-pit
+
+## 学习目标
+
+- 6 大踩坑(频次排序)+ Error Museum 14 张分类反例(install / auth / runtime)
+- 把它当 checklist——开新会话前过一遍
+
+## Mental anchor
+
+> "AI 是同事,不是神"
+
+永远跑测试。永远 git diff。永远人肉读一遍关键路径。
+
+## 6 大踩坑(频次排序)
+
+### pitfall 01 · 幽灵导入(ghost-import)
+
+- 症状: AI 写的 import 指向不存在的文件
+- 根因: AI"猜"了一个工具函数的位置
+- 修复: 在 CLAUDE.md 写明真实的目录结构,或先让它 `ls src/`
+- 范例:
+  ```
+  × import { logger } from "@/lib/log"
+    // ENOENT — file does not exist
+  ```
+
+### pitfall 02 · 沉默重构(silent-refactor)
+
+- 症状: 改了远超你要求的代码("改这一行"它顺手把整个文件重排了)
+- 根因: 没限定 scope
+- 修复: Plan 模式 + "do not refactor unrelated code"
+
+### pitfall 03 · 假绿测试(fake-green-test)
+
+- 症状: AI 改测试让它过,而不是改代码
+- 根因: AI 收到失败测试时偶尔会"修测试"
+- 修复: prompt 加"修代码,不要碰 test 文件"
+- 范例:
+  ```
+  test  auth.spec.ts ✓ (was failing)
+  diff  auth.spec.ts expect 401 → expect 200
+  ```
+
+### pitfall 04 · 幻觉 API(hallucinated-api)
+
+- 症状: 引用了某个库不存在的方法
+- 根因: SDK 升级前后最容易出现
+- 修复: 让它先 `cat node_modules/x/index.d.ts` 或贴官方文档
+- 范例:
+  ```
+  × stripe.charges.createV2()
+    // 'createV2' does not exist
+  ```
+
+### pitfall 05 · 上下文爆表(context-overflow)
+
+- 症状: 塞太多东西,质量反而跌
+- 根因: 把整个仓库丢进去 ≠ 帮 AI
+- 修复: 用 /compact 或 /clear 重启会话
+- 范例:
+  ```
+  tokens · 184k / 200k
+    → cmd /compact 压到 ~40k(保留决策细节)
+  ```
+
+### pitfall 06 · 过度信任(over-trust)
+
+- 症状: "它说 OK 应该就 OK 了吧"
+- 根因: 没跑 verification
+- 修复: 永远跑测试,永远 git diff,永远人肉读一遍关键路径
+
+## Error Museum 14 张分类反例
+
+### Install errors(5 张)
+
+- pitfall 07 · `command not found: claude` — PATH 没加,加 ~/.local/bin 到 ~/.zshrc 然后 source
+- pitfall 08 · `curl: (56) Failure writing` — 网络断,retry 或换 Homebrew/WinGet,corp proxy 设 HTTPS_PROXY
+- pitfall 09 · `TLS connect error` — CA 证书过期,`apt install ca-certificates` 或指定 corporate CA bundle
+- pitfall 10 · `Killed`(低内存 Linux)— ≥4GB RAM 否则 OOM,加 2GB swap 或升级 instance
+- pitfall 11 · shell 命令搞错(PowerShell vs CMD)— `'irm' is not recognized` 是 CMD 跑了 PS 命令,看到要切 PowerShell
+
+### Auth errors(部分)
+
+- pitfall · 浏览器没自动打开 — 看终端打印的 URL 手动复制(SSH / 远程会话常见)
+
+### Runtime errors(部分)
+
+- pitfall · token quota 耗尽 — `/cost` 看花销,Max 5x quota 或切 Haiku
+- pitfall · MCP server 启动失败 — `claude mcp list` 看 status,检查 env / OAuth callback port
+
+## Reflection prompts
+
+- 你遇到过几张?哪一张耗费你最多调试时间?
+- 6 大踩坑,你 prompt 模板 / CLAUDE.md 已经预防了哪几个?最该立即加的是?
+- 开新会话前过 6-pitfall checklist:你愿意花 30 秒过一遍吗?(经验证可省一轮 iteration)
+
+═══════════════════════════════════════════════════════════════════
+# 跨章节核心 mental model(贯穿 9 章的 mental anchor)
+═══════════════════════════════════════════════════════════════════
+
+## 1. agentic loop = 探索 → 计划 → 执行 → 验证
+
+CC 称为 explore-plan-implement-commit。Codex 称为 4 元素 + Done when。同一思路,双轨命名不同。
+
+每章引言的"心智锚回扣":
+- ch.02 plan / edit / agent 三模式 = 探索 / 执行 / 闭环
+- ch.04 CLAUDE.md = 探索阶段的 context 来源
+- ch.05 5 阶段 wf = 4 阶段循环 + commit
+- ch.07 同任务三方对比 = 同 loop 的不同实现
+- ch.09 pitfall 06 过度信任 = 跳过验证
+
+## 2. context 是稀缺资源
+
+200k token 不是不够,而是堆满后质量下降。
+
+每章对应:
+- ch.04 CLAUDE.md 200 行硬上限
+- ch.05 subagent 隔离会撑爆 context 的研究
+- ch.06 5 机制 context 成本对比表
+- ch.08 4 节流杠杆 = 4 种 context 控制术
+- ch.09 pitfall 05 上下文爆表
+
+## 3. 5 机制 = 同一概念双轨对应
+
+CLAUDE.md(CC)≈ AGENTS.md(Codex)
+Skill / MCP / Subagent / Hook / Plugin 双轨概念一致
+
+只在文件位置 / 配置语法(JSON vs TOML) / 命令前缀(claude vs codex)不同。学一套 mental model 就能两边用。
+
+═══════════════════════════════════════════════════════════════════
+# 关键资产清单
+═══════════════════════════════════════════════════════════════════
+
+- /site/assets/cc-team-baseline.zip — 团队接入模板(8 person 团队 5 步 setup)
+- /site/assets/sdet-pack.zip — SDET 团队 onboarding 包(anti-vanity / page-object / write-e2e skill / verify.sh)
+- /site/assets/capstone/capstone-repo.zip — 端到端实战 capstone(R9 Phase E E1)
+- /site/assets/cheatsheet.md — 5 段速查表
+- /public/llms.txt — 简版 LLM agent 索引
+- /public/llms-full.txt — 你正在读的(逐章详细)
+
+═══════════════════════════════════════════════════════════════════
+# 元信息
+═══════════════════════════════════════════════════════════════════
+
+## Version
+
+cc-tutorial · v2-terminal · R9 Phase E · 2026-05-09
+
+## 教学法 17 子维评估
+
+详见 `.team-reports/round-9/17-criteria-matrix.md`:
+- L1 学习设计(7 子维): Diataxis / 认知负荷 / ZPD / Bloom / 范例-练习 / 检索反思 / NA
+- L2 内容质量(5 子维): 时效准确 / 概念-范例-反例 / 心智模型 / 信息密度 / 跨链接
+- L3 体验层(6 子维): 入口分流 / 导航搜索 / 互动深度 / 进度可视化 / 多语言 / a11y
+
+## License
+
+MIT(教程内容);引用时请保留链接到原项目
+
+## Source
+
+https://github.com/<owner>/cc-tutorial(若公开仓)
+
+## Online
+
+http://localhost:8765/site/v2-terminal.html(本地)
