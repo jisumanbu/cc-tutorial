@@ -193,7 +193,7 @@ window.TERM_COMMANDS = (function(){
 
   C['/model'] = (a, lang) => {
     const arg = (a||'').trim();
-    if (!arg) return [{kind:'out', text: lang==='en' ? 'Current: claude-sonnet-4-5. Try /model haiku · /model opus.' : '当前模型：claude-sonnet-4-5。可用 /model haiku · /model opus 切换。'}];
+    if (!arg) return [{kind:'out', text: lang==='en' ? 'Current: claude-sonnet-4-6. Try /model haiku · /model opus.' : '当前模型：claude-sonnet-4-6。可用 /model haiku · /model opus 切换。'}];
     return [{kind:'ok', text: (lang==='en'?'✓ Switched to ':'✓ 已切换到 ') + arg}];
   };
 

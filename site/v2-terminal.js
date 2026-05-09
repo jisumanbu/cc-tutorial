@@ -320,8 +320,8 @@
   function intro(){
     return [
       { kind:'out', text: lang==='en'
-        ? '✻ welcome to claude-code v2.4.0  (faux session — read-only sandbox)'
-        : '✻ 欢迎来到 claude-code v2.4.0  （假会话 · 只读沙盒）' },
+        ? '✻ welcome to claude-code v2.1  (faux session — read-only sandbox)'
+        : '✻ 欢迎来到 claude-code v2.1  （假会话 · 只读沙盒）' },
       { kind:'out', text: lang==='en'
         ? '   try /help, or describe a task in plain language.'
         : '   试试 /help，或者用大白话描述一个任务。' },
