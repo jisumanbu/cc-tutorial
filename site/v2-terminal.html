@@ -210,10 +210,45 @@
   .hero-grid{min-height:480px}                /* hero overall */
   .onbd-grid{min-height:200px}                /* onboarding 3-step */
 
-  /* ── progress card visibility ────────────────── */
+  /* ── progress card visibility ──────────────────
+     R9 V3b-3 · progress 三态:show / minimal / off
+     (legacy 'hide' 等价于 'off',JS 会归一化;CSS 双 selector 保留向后兼容)
+     - show    : 全 ritual 平铺(默认)
+     - minimal : 隐 quiz / capstone / related / 反思聚集,保 mark-read + check
+     - off     : 隐全部 progress UI(path-bar + toc done + ritual)
+     spec: docs/superpowers/specs/ritual-coordination.md §5
+  */
   html[data-progress="hide"] .path-bar,
   html[data-progress="hide"] .path-meta,
-  html[data-progress="hide"] .toc-row[data-done] .n::before { display:none }
+  html[data-progress="hide"] .toc-row[data-done] .n::before,
+  html[data-progress="off"]  .path-bar,
+  html[data-progress="off"]  .path-meta,
+  html[data-progress="off"]  .toc-row[data-done] .n::before,
+  html[data-progress="off"]  .mark-read-btn,
+  html[data-progress="off"]  .chap-quiz,
+  html[data-progress="off"]  .related,
+  html[data-progress="off"]  [data-tier="quiz"],
+  html[data-progress="off"]  [data-tier="related"],
+  html[data-progress="off"]  [data-tier="reflection-recap"],
+  html[data-progress="off"]  [data-tier="capstone"],
+  html[data-progress="minimal"] .chap-quiz,
+  html[data-progress="minimal"] .related,
+  html[data-progress="minimal"] [data-tier="quiz"],
+  html[data-progress="minimal"] [data-tier="related"],
+  html[data-progress="minimal"] [data-tier="reflection-recap"],
+  html[data-progress="minimal"] [data-tier="capstone"]{display:none !important}
+
+  /* ── ritual 色阶分组(V3b-2)── */
+  :root{ --quiz:#5a9eff }
+  .chap-quiz{border-left:3px solid var(--quiz);padding:12px 14px;margin:24px 0;background:rgba(90,158,255,0.04)}
+  .related  {border-left:3px solid var(--ink-2);padding:12px 14px;margin:24px 0;background:rgba(255,255,255,0.02)}
+  .chap-quiz details summary,
+  .related   details summary{cursor:pointer;padding:6px 0;color:var(--ink-2)}
+  /* mobile 默认折叠 ritual(用户主动展开 details 才看;减 ritual fatigue)*/
+  @media (max-width:720px){
+    .chap-quiz, .related, [data-tier="reflection-recap"]{display:none}
+    .chap-quiz details, .related details, [data-tier="reflection-recap"] details{display:block}
+  }
 
   /* ── hero layout variants ────────────────────── */
   html[data-hero="grid"]    .hero pre.banner{display:none}
@@ -297,6 +332,111 @@
   }
   .mark-read-btn:hover{border-color:var(--grn);color:var(--grn)}
   .mark-read-btn.done{background:var(--grn);color:#0e100e;border-color:var(--grn)}
+
+  /* ── R9 Phase E B6b · 章末 quiz baseline styles ──
+     Placeholder · fixer-A-style 会用 token / accent 重写,
+     此处保证 markup 在 A-style 未完成前也可读 */
+  .chap-quiz{
+    margin:32px 0 0;padding:18px 18px 16px;
+    background:rgba(143,209,122,0.04);
+    border:1px solid var(--rule);border-left:3px solid var(--grn-dim);
+  }
+  .chap-quiz-head{display:flex;align-items:baseline;gap:10px;margin:0 0 12px}
+  .chap-quiz h4{margin:0;font-size:13.5px;color:var(--ink);letter-spacing:0.04em;text-transform:uppercase}
+  .quiz-loading,.quiz-error{color:var(--ink-3);font-size:13px;font-style:italic;padding:10px 0}
+  .quiz-error{color:var(--amb)}
+  .quiz-q{margin:0 0 22px;padding:0 0 18px;border-bottom:1px dashed var(--rule)}
+  .quiz-q:last-child{margin-bottom:14px;padding-bottom:6px;border-bottom:0}
+  .quiz-q-head{display:flex;gap:10px;align-items:center;margin:0 0 8px;font-size:11.5px;letter-spacing:0.06em;text-transform:uppercase}
+  .quiz-q-num{color:var(--ink-3);font-weight:600}
+  .quiz-q-tier{
+    display:inline-block;padding:2px 8px;border:1px solid var(--rule);border-radius:1px;
+    color:var(--ink-2);font-size:10.5px;
+  }
+  .quiz-q-tier[data-tier="evaluate"],
+  .quiz-q-tier[data-tier="analyze"],
+  .quiz-q-tier[data-tier="metacognitive"]{color:var(--grn);border-color:var(--grn-dim)}
+  .quiz-q-stem{margin:0 0 12px;color:var(--ink);font-size:14.5px;line-height:1.55}
+  .quiz-q-context{
+    margin:0 0 12px;padding:8px 10px;
+    background:rgba(143,209,122,0.05);border-left:2px solid var(--grn-dim);
+    color:var(--ink-2);font-size:13px;line-height:1.55;
+  }
+  .quiz-q-context-lbl{color:var(--ink-3);font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:0.06em;margin-right:4px}
+  .quiz-q-rubric-wrap{margin:0 0 12px}
+  .quiz-q-rubric-lbl{color:var(--ink-3);font-size:11px;letter-spacing:0.06em;text-transform:uppercase;margin:0 0 4px}
+  .quiz-q-rubric{
+    margin:0;padding:8px 10px 8px 28px;list-style:square;
+    background:transparent;border:1px dashed var(--rule);
+    color:var(--ink-2);font-size:12.5px;line-height:1.6;
+  }
+  .quiz-options{display:flex;flex-direction:column;gap:8px}
+  .quiz-option{
+    display:block;padding:10px 12px;cursor:pointer;
+    background:rgba(255,255,255,0.015);border:1px solid var(--rule);border-left:2px solid transparent;
+    transition:all .12s;font-size:13.5px;line-height:1.55;color:var(--ink-2);
+  }
+  .quiz-option:hover{border-color:var(--grn-dim);color:var(--ink)}
+  .quiz-option-input{margin:0 8px 0 0;vertical-align:middle;accent-color:var(--grn)}
+  .quiz-option-text{display:inline}
+  .quiz-option.is-selected{border-left-color:var(--grn-dim)}
+  .quiz-option.is-correct{
+    background:rgba(143,209,122,0.08);border-color:var(--grn);border-left-color:var(--grn);color:var(--ink);
+  }
+  .quiz-option.is-partial{
+    background:rgba(208,154,58,0.08);border-color:var(--amb);border-left-color:var(--amb);color:var(--ink);
+  }
+  .quiz-option.is-wrong{
+    background:rgba(194,83,58,0.06);border-color:var(--rule);border-left-color:#c2533a;color:var(--ink-2);
+  }
+  .quiz-explain{
+    display:block;margin:8px 0 0;padding:8px 10px;
+    background:rgba(0,0,0,0.18);border-left:2px solid var(--rule);
+    color:var(--ink-3);font-size:12.5px;line-height:1.55;
+  }
+  .quiz-option.is-correct .quiz-explain{border-left-color:var(--grn-dim);color:var(--ink-2)}
+  .quiz-option.is-partial .quiz-explain{border-left-color:var(--amb);color:var(--ink-2)}
+  .quiz-option.is-wrong .quiz-explain{border-left-color:#c2533a;color:var(--ink-2)}
+  .quiz-hint{
+    margin:10px 0 0;padding:8px 10px;
+    background:rgba(143,209,122,0.05);border:1px dashed var(--grn-dim);
+    color:var(--ink-2);font-size:12.5px;line-height:1.55;
+  }
+  .quiz-hint-lbl{color:var(--grn);font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:0.06em}
+  .quiz-q-feedback{
+    margin:10px 0 0;padding:6px 10px;font-size:12.5px;letter-spacing:0.04em;
+    border-left:2px solid var(--rule);background:rgba(0,0,0,0.18);color:var(--ink-2);
+  }
+  .quiz-q-feedback[data-kind="correct"]{border-left-color:var(--grn);color:var(--grn)}
+  .quiz-q-feedback[data-kind="partial"]{border-left-color:var(--amb);color:var(--amb)}
+  .quiz-q-feedback[data-kind="wrong"]{border-left-color:#c2533a;color:#d27a64}
+  .quiz-submit{
+    margin:14px 0 0;padding:8px 18px;
+    background:transparent;border:1px solid var(--grn-dim);
+    color:var(--grn);font:inherit;font-size:13px;letter-spacing:0.04em;cursor:pointer;
+    transition:all .12s;
+  }
+  .quiz-submit:hover:not(:disabled){background:var(--grn);color:#0e100e;border-color:var(--grn)}
+  .quiz-submit:disabled{opacity:0.45;cursor:not-allowed}
+  .quiz-feedback{
+    margin:14px 0 0;padding:10px 12px;font-size:13px;line-height:1.55;
+    border-left:3px solid var(--rule);background:rgba(0,0,0,0.18);color:var(--ink-2);
+  }
+  .quiz-feedback[data-kind="correct"]{border-left-color:var(--grn);color:var(--grn)}
+  .quiz-feedback[data-kind="partial"]{border-left-color:var(--amb);color:var(--amb)}
+  .quiz-feedback[data-kind="wrong"]{border-left-color:#c2533a;color:#d27a64}
+  .quiz-attempted-mark{
+    display:inline-block;margin-left:10px;font-size:11.5px;color:var(--grn);
+    letter-spacing:0.04em;vertical-align:middle;
+  }
+  /* Codex amber 变体(双轨切换时高亮色统一) */
+  html[data-vendor="codex"] .chap-quiz{border-left-color:var(--amb)}
+  html[data-vendor="codex"] .quiz-q-tier[data-tier="evaluate"],
+  html[data-vendor="codex"] .quiz-q-tier[data-tier="analyze"],
+  html[data-vendor="codex"] .quiz-q-tier[data-tier="metacognitive"]{color:var(--amb);border-color:var(--amb)}
+  html[data-vendor="codex"] .quiz-submit{border-color:var(--amb);color:var(--amb)}
+  html[data-vendor="codex"] .quiz-submit:hover:not(:disabled){background:var(--amb);color:#0e100e}
+  html[data-vendor="codex"] .quiz-attempted-mark{color:var(--amb)}
 
   /* ── a11y utility (NP1-4 heading order) ─────────── */
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -1200,6 +1340,177 @@
   html[data-motion="off"]   .path .glyph,
   html[data-motion="light"] .path .glyph{animation:none}
 
+  /* ── B2 · hero progress card "上次到哪" ─────────── */
+  .hero-progress{
+    margin:14px 0 0;padding:8px 14px;
+    border:1px solid var(--rule);background:var(--bg-2);
+    font-size:12.5px;color:var(--ink-2);
+    display:inline-flex;align-items:center;gap:8px;
+    font-variant-numeric:tabular-nums;
+    border-radius:2px;
+  }
+  .hero-progress b{color:var(--grn);font-weight:600}
+  .hero-progress a{color:var(--grn);text-decoration:none;border-bottom:1px dashed var(--grn)}
+  .hero-progress a:hover{background:rgba(143,209,122,0.08)}
+  .hero-progress .hero-progress-sep{color:var(--ink-3)}
+  .hero-progress .hero-progress-ts{color:var(--ink-3);font-size:11.5px;margin-left:4px}
+  html[data-vendor="codex"] .hero-progress b,
+  html[data-vendor="codex"] .hero-progress a{color:var(--amb);border-bottom-color:var(--amb)}
+  html[data-progress="off"] .hero-progress{display:none !important}
+
+  /* ── B3 · sticky breadcrumb (winbar 下) ─────────── */
+  .breadcrumb{
+    position:sticky;top:0;z-index:35;
+    padding:6px 18px;
+    background:var(--bg);border-bottom:1px solid var(--rule);
+    font-size:12px;color:var(--ink-2);
+    display:flex;align-items:center;gap:8px;
+    font-family:inherit;letter-spacing:0.01em;
+  }
+  .breadcrumb a{color:var(--ink-2);text-decoration:none}
+  .breadcrumb a:hover{color:var(--grn)}
+  .breadcrumb .bc-sep{color:var(--ink-3);font-size:13px}
+  .breadcrumb .bc-chapter{color:var(--ink-1);font-weight:500}
+  .breadcrumb .bc-section{color:var(--ink-2)}
+  html[data-vendor="codex"] .breadcrumb a:hover{color:var(--amb)}
+  /* mobile <960px 隐藏 (避占空间) */
+  @media (max-width:960px){.breadcrumb{display:none}}
+
+  /* ── B7 · ch.06 mcp 5 步 mini-tutorial ─────────── */
+  .mini-tutorial{
+    background:rgba(143,209,122,0.04);
+    border:1px solid var(--rule);border-left:3px solid var(--grn);
+    padding:14px 18px;margin:14px 0;border-radius:2px;
+  }
+  .mini-tutorial h4{
+    margin:0 0 10px;font-size:14px;color:var(--grn);
+    letter-spacing:0.02em;font-weight:600;
+  }
+  .mini-tutorial ol{margin:0 0 8px;padding-left:24px;font-size:13.5px;color:var(--ink-2);line-height:1.8}
+  .mini-tutorial ol li{margin:0 0 4px}
+  .mini-tutorial code{background:#06080680;padding:1px 6px;border-radius:2px;font-size:12.5px;color:var(--grn)}
+  .mini-tutorial small{display:block;margin-top:8px;color:var(--ink-3);font-size:11.5px}
+  html[data-vendor="codex"] .mini-tutorial{border-left-color:var(--amb)}
+  html[data-vendor="codex"] .mini-tutorial h4,
+  html[data-vendor="codex"] .mini-tutorial code{color:var(--amb)}
+
+  /* ── B8 · ch.04 CLAUDE.md 填空练习 ─────────── */
+  .claude-md-fill{
+    background:rgba(143,209,122,0.04);
+    border:1px solid var(--rule);border-left:3px solid var(--grn);
+    padding:14px 18px;margin:14px 0;border-radius:2px;
+  }
+  .claude-md-fill h4{
+    margin:0 0 6px;font-size:14px;color:var(--grn);
+    letter-spacing:0.02em;font-weight:600;
+  }
+  .claude-md-fill p{margin:0 0 12px;color:var(--ink-2);font-size:13.5px}
+  .claude-md-fill .cmd-fill{
+    display:block;width:100%;
+    background:#06080680;border:1px solid var(--rule);
+    color:var(--ink-1);font:13px var(--mono, 'JetBrains Mono', monospace);
+    padding:8px 10px;margin:0 0 8px;border-radius:2px;
+    resize:vertical;min-height:36px;
+    box-sizing:border-box;
+  }
+  .claude-md-fill .cmd-fill:focus{border-color:var(--grn);outline:none}
+  .claude-md-fill .cmd-fill.ok{border-left:3px solid var(--grn)}
+  .claude-md-fill .cmd-fill.bad{border-left:3px solid var(--amb)}
+  .claude-md-fill .cmd-fill-submit{
+    background:var(--grn);color:#0e100e;
+    border:0;padding:6px 16px;font:600 12.5px var(--mono, 'JetBrains Mono', monospace);
+    cursor:pointer;letter-spacing:0.04em;border-radius:2px;
+  }
+  .claude-md-fill .cmd-fill-submit:hover{filter:brightness(1.1)}
+  .claude-md-fill .cmd-fill-feedback{
+    margin-top:12px;padding:10px 12px;
+    background:#06080680;border:1px solid var(--rule);
+    font-size:12.5px;color:var(--ink-2);border-radius:2px;
+  }
+  .claude-md-fill .cmd-fill-feedback b{color:var(--grn)}
+  .claude-md-fill .cmd-fill-feedback .cmd-fill-miss{color:var(--amb)}
+  html[data-vendor="codex"] .claude-md-fill{border-left-color:var(--amb)}
+  html[data-vendor="codex"] .claude-md-fill h4{color:var(--amb)}
+  html[data-vendor="codex"] .claude-md-fill .cmd-fill-submit{background:var(--amb)}
+
+  /* ── capstone (R9 E1 路线 A · ch.10) ───────────────────── */
+  .capstone-intro{
+    background:var(--panel);border:1px solid var(--rule);
+    padding:18px 22px;margin:18px 0 22px;
+  }
+  .capstone-intro p{margin:0 0 8px;color:var(--ink-2);font-size:13.5px;line-height:1.7}
+  .capstone-intro p:last-child{margin-bottom:0}
+  .capstone-dl{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 24px}
+  .capstone-dl-btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:10px 16px;border:1px solid var(--rule);background:var(--bg);
+    color:var(--ink);font-family:var(--mono);font-size:13px;
+    text-decoration:none;transition:all .15s;letter-spacing:.01em;
+  }
+  .capstone-dl-btn:hover{border-color:var(--grn);color:var(--grn)}
+  .capstone-dl-btn.primary{background:var(--grn);color:#0e100e;border-color:var(--grn);font-weight:600}
+  .capstone-dl-btn.primary:hover{transform:translateY(-1px);box-shadow:0 8px 22px -8px var(--grn);color:#0e100e}
+  .capstone-dl-btn .sz{font-size:11px;color:var(--ink-3);margin-left:4px}
+  .capstone-dl-btn.primary .sz{color:#0e100e;opacity:.7}
+  html[data-vendor="codex"] .capstone-dl-btn:hover{border-color:var(--amb);color:var(--amb)}
+  html[data-vendor="codex"] .capstone-dl-btn.primary{background:var(--amb);border-color:var(--amb)}
+  html[data-vendor="codex"] .capstone-dl-btn.primary:hover{box-shadow:0 8px 22px -8px var(--amb)}
+
+  .capstone-form{
+    background:var(--panel);border:1px solid var(--rule);
+    padding:18px 22px;margin:0 0 18px;
+  }
+  .capstone-form h4{
+    color:var(--grn);font-size:11px;text-transform:uppercase;letter-spacing:0.1em;
+    margin:0 0 14px;font-weight:500;
+  }
+  html[data-vendor="codex"] .capstone-form h4{color:var(--amb)}
+  .capstone-form h4:not(:first-child){margin-top:24px;border-top:1px solid var(--rule);padding-top:18px}
+  .rubric-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;
+    align-items:center;margin-bottom:12px}
+  @media (max-width:640px){.rubric-row{grid-template-columns:1fr;gap:6px}}
+  .rubric-row > label{color:var(--ink);font-size:13.5px;font-weight:500}
+  .rubric-row > label small{display:block;color:var(--ink-3);font-size:11.5px;font-weight:400;margin-top:2px}
+  .rubric-row select{
+    background:var(--bg);border:1px solid var(--rule);color:var(--ink);
+    font:inherit;font-size:13px;padding:8px 12px;cursor:pointer;
+  }
+  .rubric-row select:focus-visible{border-color:var(--grn);outline:2px solid var(--grn);outline-offset:1px}
+  html[data-vendor="codex"] .rubric-row select:focus-visible{border-color:var(--amb);outline-color:var(--amb)}
+  .reflect-row{margin-bottom:14px}
+  .reflect-row > label{display:block;color:var(--ink);font-size:13.5px;margin-bottom:6px}
+  .reflect-row textarea{
+    width:100%;min-height:64px;background:var(--bg);border:1px solid var(--rule);
+    color:var(--ink);font:inherit;font-size:13px;padding:8px 10px;resize:vertical;
+    box-sizing:border-box;
+  }
+  .reflect-row textarea:focus-visible{border-color:var(--grn);outline:2px solid var(--grn);outline-offset:1px}
+  html[data-vendor="codex"] .reflect-row textarea:focus-visible{border-color:var(--amb);outline-color:var(--amb)}
+  .capstone-submit{
+    margin-top:14px;padding:11px 22px;background:var(--grn);color:#0e100e;
+    border:1px solid var(--grn);font:inherit;font-size:13.5px;font-weight:600;
+    cursor:pointer;letter-spacing:.02em;transition:all .15s;
+  }
+  .capstone-submit:hover{transform:translateY(-1px);box-shadow:0 8px 22px -8px var(--grn)}
+  html[data-vendor="codex"] .capstone-submit{background:var(--amb);border-color:var(--amb)}
+  html[data-vendor="codex"] .capstone-submit:hover{box-shadow:0 8px 22px -8px var(--amb)}
+
+  .capstone-feedback{
+    margin-top:18px;padding:16px 18px;
+    background:#06080680;border:1px solid var(--grn-dim);
+  }
+  html[data-vendor="codex"] .capstone-feedback{border-color:var(--amb)}
+  .capstone-feedback h4{color:var(--grn);font-size:11px;text-transform:uppercase;letter-spacing:0.1em;
+    margin:0 0 10px;font-weight:500}
+  html[data-vendor="codex"] .capstone-feedback h4{color:var(--amb)}
+  .capstone-feedback .score{font-size:22px;color:var(--ink);font-weight:600;margin:0 0 8px}
+  .capstone-feedback .score b{color:var(--grn)}
+  html[data-vendor="codex"] .capstone-feedback .score b{color:var(--amb)}
+  .capstone-feedback .score small{color:var(--ink-3);font-size:13px;font-weight:400;margin-left:8px}
+  .capstone-feedback .breakdown{margin:10px 0;color:var(--ink-2);font-size:13px;line-height:1.7}
+  .capstone-feedback .breakdown li{margin-bottom:4px}
+  .capstone-feedback .stamp{color:var(--ink-3);font-size:11.5px;margin-top:8px}
+
 </style>
 <script>
 // EDITMODE block — values persist via the host's __edit_mode_set_keys protocol.
@@ -1235,6 +1546,15 @@ window.TWEAKS_DEFAULTS = /*EDITMODE-BEGIN*/{
   </span>
 </header>
 
+<!-- B3 · sticky breadcrumb · winbar 下,IntersectionObserver 监听章节,滚到 30% 触发更新 · mobile <960px 隐藏 -->
+<nav class="breadcrumb" id="breadcrumb" aria-label="breadcrumb" hidden>
+  <a href="#start" data-i18n="bc-home">首页</a>
+  <span class="bc-sep" aria-hidden="true">›</span>
+  <span class="bc-chapter" id="bc-chapter">—</span>
+  <span class="bc-sep bc-sep-section" id="bc-sep-section" aria-hidden="true" hidden>›</span>
+  <span class="bc-section" id="bc-section" hidden></span>
+</nav>
+
 <section class="hero">
   <div class="shell">
     <div class="hero-status">
@@ -1261,6 +1581,16 @@ window.TWEAKS_DEFAULTS = /*EDITMODE-BEGIN*/{
           <a href="#chapters" class="ghost" data-i18n="cta-jump">↳ 直接看目录 <kbd>⌘K</kbd></a>
         </div>
 
+        <!-- A12 · hero pills · surface picker(R9 Phase E A.markup P1) -->
+        <nav class="hero-pills" role="navigation" aria-label="surface picker" data-i18n-aria="pills-aria">
+          <a href="#ch01-install?surface=cli" data-i18n="pill-cli">CLI · 终端</a>
+          <a href="#ch01-install?surface=vscode" data-i18n="pill-vscode">VS Code</a>
+          <a href="#ch01-install?surface=jetbrains" data-i18n="pill-jetbrains">JetBrains</a>
+          <a href="#ch01-install?surface=desktop" data-i18n="pill-desktop">桌面</a>
+          <a href="#ch01-install?surface=web" data-i18n="pill-web">网页 · 0 装</a>
+          <a href="#ch01-install?surface=ios" data-i18n="pill-ios">iOS</a>
+        </nav>
+
         <dl class="meta">
           <div><dt data-i18n="m1t">CHAPTERS</dt><dd>09</dd></div>
           <div><dt data-i18n="m2t">INTERACTIVES</dt><dd>08</dd></div>
@@ -1278,10 +1608,19 @@ window.TWEAKS_DEFAULTS = /*EDITMODE-BEGIN*/{
         <div class="demo-body" id="demo-body"></div>
         <div class="demo-cap">
           <span data-i18n="demo-cap-l">// 这是手册里"假终端"的预览</span>
-          <span><b data-i18n="demo-cap-r">▸ ch.02 sandbox</b></span>
+          <span><b><a href="#ch1" data-i18n="demo-cap-r" style="color:inherit;text-decoration:none;border-bottom:1px dashed currentColor">▸ ch.02 sandbox</a></b></span>
         </div>
       </aside>
     </div>
+
+    <!-- B2 · hero progress card · "上次到哪" — 仅在已读 ≥ 1 章时显示(JS toggle hidden) -->
+    <aside class="hero-progress" id="hero-progress" hidden>
+      <span data-i18n="progress-hero">已读</span>
+      <b id="hero-done">0</b>/<span id="hero-tot">9</span>
+      <span class="hero-progress-sep">·</span>
+      <a href="#chapters" id="hero-resume" data-i18n="progress-resume">↳ 继续阅读</a>
+      <span class="hero-progress-ts" id="hero-progress-ts" hidden></span>
+    </aside>
 
     <div class="grep" role="search">
       <svg class="grep-ic" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
@@ -1384,6 +1723,7 @@ window.TWEAKS_DEFAULTS = /*EDITMODE-BEGIN*/{
       <!-- 小白层:5 分钟首次成功路径(REQUIREMENTS 小琳 killer · 强制 check 练习) -->
       <div data-level-only="beginner">
         <h3 data-i18n="ch01-h-5min">5 分钟首次成功路径</h3>
+        <p class="tip" data-i18n="ch01-tip-beg">选对 surface 比记命令重要 10 倍。</p>
         <p>选了 surface 之后,跟着这 4 步:</p>
         <ol style="font-size:14.5px;color:var(--ink-2);line-height:1.7;padding-left:24px;margin:0 0 16px">
           <li>按上面的安装命令执行——出现进度条等它跑完(平均 2 分钟)</li>
@@ -1391,7 +1731,7 @@ window.TWEAKS_DEFAULTS = /*EDITMODE-BEGIN*/{
           <li>看到欢迎屏 → 输入第一句:<code>这个项目是干什么的?</code></li>
           <li>看 AI 读了哪些文件、给了什么回答 — <b>这就是首次成功</b></li>
         </ol>
-        <p data-vendor-only="claude"><b class="kw">如果你看到 <code>command not found: claude</code></b>:那是 PATH 问题。运行 <code>echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc &amp;&amp; source ~/.zshrc</code>,再敲一次 — 应该就好。其它常见错误见 ch.09 踩坑。</p>
+        <p data-vendor-only="claude"><b class="kw">如果你看到 <code>command not found: claude</code></b>:那是 PATH 问题。运行 <code>echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc &amp;&amp; source ~/.zshrc</code>,再敲一次 — 应该就好。其它常见错误见 <a href="#ch-pit">ch.09</a> 踩坑。</p>
         <p data-vendor-only="codex"><b class="kw">如果浏览器没自动打开</b>:看终端打印的 URL,手动复制到浏览器。SSH / 远程会话里常见,把 URL 在本地浏览器打开即可。</p>
 
         <div class="pb-col pb-bad" style="border-left-color:var(--amb);margin:24px 0">
@@ -1401,13 +1741,14 @@ window.TWEAKS_DEFAULTS = /*EDITMODE-BEGIN*/{
             <li>你为什么选了那个 surface?<small style="color:var(--ink-3)"> · 写在心里就行</small></li>
             <li>你能用<b>一句话</b>复述"Claude Code = 6 surface 统一引擎"吗?</li>
           </ol>
-          <p style="margin:10px 0 0;font-size:12px;color:var(--ink-3)"><b style="color:var(--amb)">反思:</b> 想明白了再翻下一章。**理解 mental model 比记命令更重要**——这是 ch.04 上下文管理之前最值得的 30 秒。</p>
+          <p style="margin:10px 0 0;font-size:12px;color:var(--ink-3)"><b style="color:var(--amb)">反思:</b> 想明白了再翻下一章。**理解 mental model 比记命令更重要**——这是 <a href="#ch-context">ch.04</a> 上下文管理之前最值得的 30 秒。</p>
         </div>
       </div>
 
       <!-- 中级层(Phase 5.5 Iter 23) -->
       <div data-level-only="intermediate">
         <h3 data-i18n="ch01-h-mid">中级 · 安装方式选择 + 配置初始化</h3>
+        <p class="tip" data-i18n="ch01-tip-mid">CC 三装法选自动更新,Codex 一装法 npm。</p>
 
         <!-- CC 中级 -->
         <div data-vendor-only="claude">
@@ -1444,6 +1785,7 @@ codex login --with-api-key  # 从 stdin 读 OpenAI API key</pre>
       <!-- 进阶层(Phase 5.5 Iter 23) -->
       <div data-level-only="advanced">
         <h3 data-i18n="ch01-h-adv">进阶 · 企业部署 + 安全沙盒</h3>
+        <p class="tip" data-i18n="ch01-tip-adv">managed policy + sandbox + allowlist 三件套。</p>
 
         <!-- CC 进阶 -->
         <div data-vendor-only="claude">
@@ -1470,6 +1812,25 @@ codex login --with-api-key  # 从 stdin 读 OpenAI API key</pre>
         </div>
       </div>
 
+      <!-- R9 Phase E B6b · Chapter quiz(quiz.js 渲染) -->
+      <aside class="chap-quiz" data-chapter="install" aria-labelledby="quiz-h-install">
+        <div class="chap-quiz-head">
+          <h4 id="quiz-h-install" data-i18n="quiz-h">章末小测 · 2 题</h4>
+        </div>
+        <div class="quiz-questions"></div>
+        <button class="quiz-submit" disabled data-i18n="quiz-submit">提交</button>
+        <div class="quiz-feedback" hidden role="status" aria-live="polite"></div>
+      </aside>
+
+      <!-- A7 · 相关阅读(R9 Phase E A.markup P1) -->
+      <aside class="related" aria-label="related chapters">
+        <h4 data-i18n="related-h">相关阅读</h4>
+        <ul>
+          <li><a href="#ch1" data-i18n="ch01-rel-1"><b>ch.02 · CLI 速查</b> — 装好之后第一步:认 6 个核心命令</a></li>
+          <li><a href="#ch-pit" data-i18n="ch01-rel-2"><b>ch.09 · 翻车清单</b> — 11 张 install/auth 错误卡,翻过即少踩 11 个坑</a></li>
+        </ul>
+      </aside>
+
       <!-- 章末标记已读按钮(Phase 5.6) -->
       <button class="mark-read-btn" data-mark-read="install">○ 标记已读</button>
 
@@ -1486,7 +1847,7 @@ codex login --with-api-key  # 从 stdin 读 OpenAI API key</pre>
       <div class="lab" data-i18n="ch1-side-1">学习目标</div>
       <div class="val" data-i18n="ch1-side-1v">/help · /init · /clear · plan/edit/agent</div>
       <div class="lab" data-i18n="ch1-side-2">前置</div>
-      <div class="val" data-i18n="ch1-side-2v">完成 ch.01 安装</div>
+      <div class="val"><a href="#ch01-install" data-i18n="ch1-side-2v" style="color:inherit;text-decoration:none;border-bottom:1px dashed var(--ink-3)">完成 ch.01 安装</a></div>
       <div class="lab" data-i18n="ch1-side-3">演示</div>
       <div class="val" data-i18n="ch1-side-3v">下面的"假终端"可以输入。</div>
     </aside>
@@ -1509,6 +1870,7 @@ codex login --with-api-key  # 从 stdin 读 OpenAI API key</pre>
       <!-- 小白必学 6 命令 + check (Phase 5.5 Iter 24) -->
       <div data-level-only="beginner">
         <h3 data-i18n="ch02-h-six-cmds">小白必学 6 命令</h3>
+        <p class="tip" data-i18n="ch02-tip-beg">/help · /init · /clear 是 80% 场景。</p>
         <p>记住这 6 个,90% 场景都覆盖了:</p>
         <ul style="font-size:14px;color:var(--ink-2);line-height:1.8;padding-left:24px;margin:0 0 14px">
           <li><code>claude</code> 或 <code>codex</code> — 启动交互会话</li>
@@ -1534,6 +1896,7 @@ codex login --with-api-key  # 从 stdin 读 OpenAI API key</pre>
       <!-- 中级:完整 slash + 模式决策树 (Phase 5.5 Iter 24) -->
       <div data-level-only="intermediate">
         <h3 data-i18n="ch02-h-mid">中级 · 完整 slash 命令</h3>
+        <p class="tip" data-i18n="ch02-tip-mid">plan 模式让风险改动先看再批。</p>
 
         <div data-vendor-only="claude">
           <p>除小白 6 个,CC 还有这些常用 slash:</p>
@@ -1569,13 +1932,13 @@ git diff main --name-only | claude -p "review for security issues"</pre>
         <p>2 题决策树告诉你 plan / edit / agent 选哪个:</p>
         <div class="dt" data-tree="mode-pick">
           <div class="dt-q">// q1 / 改动范围</div>
-          <h3 class="dt-h" style="margin:8px 0 12px;font-size:16px">这次任务跨多少文件?</h3>
+          <h3 class="dt-h" data-i18n="dt-mode-q1" style="margin:8px 0 12px;font-size:16px">这次任务跨多少文件?</h3>
           <div class="dt-opts" data-q="scope">
             <button class="dt-opt" data-v="single">单文件 · 一眼能定位</button>
             <button class="dt-opt" data-v="multi">多文件 · 跨模块改动</button>
           </div>
           <div class="dt-q">// q2 / 风险</div>
-          <h3 class="dt-h" style="margin:8px 0 12px;font-size:16px">改动风险高吗?</h3>
+          <h3 class="dt-h" data-i18n="dt-mode-q2" style="margin:8px 0 12px;font-size:16px">改动风险高吗?</h3>
           <div class="dt-opts" data-q="risk">
             <button class="dt-opt" data-v="low">低 · 一眼能验证</button>
             <button class="dt-opt" data-v="high">高 · 需要先想清楚</button>
@@ -1590,6 +1953,7 @@ git diff main --name-only | claude -p "review for security issues"</pre>
       <!-- 进阶:自定义 + 并行 (Phase 5.5 Iter 24) -->
       <div data-level-only="advanced">
         <h3 data-i18n="ch02-h-adv">进阶 · 自定义 + 并行 + 自动化</h3>
+        <p class="tip" data-i18n="ch02-tip-adv">hooks + 并行 = AI 生产线。</p>
 
         <div data-vendor-only="claude">
           <p>CC 进阶 4 件套:</p>
@@ -1599,7 +1963,7 @@ git diff main --name-only | claude -p "review for security issues"</pre>
             <li><b class="kw">Worktree 并行</b>:<code>claude --worktree feature-auth</code>,每个 worktree 独立 git checkout 不冲突——一边写功能一边修 bug 互不干扰</li>
             <li><b class="kw">PR 续会话</b>:<code>claude --from-pr 1234</code> 自动 checkout 该 PR + 加载 PR 描述作 context;开会回来直接接着干</li>
           </ul>
-          <p><b>Skills + Hooks 组合</b>:把常用 prompt 打包成 <code>.claude/skills/&lt;name&gt;/SKILL.md</code>(<code>/&lt;name&gt;</code> 触发),关键操作绑 hooks(<code>PostToolUse</code> 跑 lint / <code>PreToolUse</code> 拦截危险命令)。详见 ch.06。</p>
+          <p><b>Skills + Hooks 组合</b>:把常用 prompt 打包成 <code>.claude/skills/&lt;name&gt;/SKILL.md</code>(<code>/&lt;name&gt;</code> 触发),关键操作绑 hooks(<code>PostToolUse</code> 跑 lint / <code>PreToolUse</code> 拦截危险命令)。详见 <a href="#ch06-mcp">ch.06</a>。</p>
         </div>
 
         <div data-vendor-only="codex">
@@ -1621,6 +1985,25 @@ git diff main --name-only | claude -p "review for security issues"</pre>
         <div class="pb-tag" style="color:var(--amb)">check yourself · 进阶</div>
         <p style="margin:0;color:var(--ink-2);font-size:13.5px">明天最先用 5 件套(profile / execpolicy / completion / cloud tasks / keymap)的哪一个?为什么?</p>
       </div>
+      <!-- R9 Phase E B6b · Chapter quiz(quiz.js 渲染) -->
+      <aside class="chap-quiz" data-chapter="cli" aria-labelledby="quiz-h-cli">
+        <div class="chap-quiz-head">
+          <h4 id="quiz-h-cli" data-i18n="quiz-h">章末小测 · 2 题</h4>
+        </div>
+        <div class="quiz-questions"></div>
+        <button class="quiz-submit" disabled data-i18n="quiz-submit">提交</button>
+        <div class="quiz-feedback" hidden role="status" aria-live="polite"></div>
+      </aside>
+
+      <!-- A7 · 相关阅读(R9 Phase E A.markup P1) -->
+      <aside class="related" aria-label="related chapters">
+        <h4 data-i18n="related-h">相关阅读</h4>
+        <ul>
+          <li><a href="#ch06-mcp" data-i18n="ch02-rel-1"><b>ch.06 · MCP / Skills / Hooks</b> — slash 命令背后是 5 个扩展机制</a></li>
+          <li><a href="#ch-flow" data-i18n="ch02-rel-2"><b>ch.05 · 4 阶段循环</b> — 把命令串成 explore → plan → implement → commit</a></li>
+        </ul>
+      </aside>
+
       <button class="mark-read-btn" data-mark-read="cli">○ 标记已读</button>
     </div>
   </div>
@@ -1662,6 +2045,7 @@ git diff main --name-only | claude -p "review for security issues"</pre>
       <p data-i18n="ch2-p2">一个好提示词是给 AI 同事的"工单"，不是搜索框查询。它至少要回答四件事：<code>where</code>（文件、范围）、<code>what</code>（症状或目标）、<code>not</code>（约束）、<code>done</code>（验收）。</p>
 
       <h3 data-i18n="ch03-h-pb4">试试自己写一条:4 元素填空</h3>
+      <p class="tip" data-i18n="ch03-tip-beg">where / what / not / done 四元素。</p>
       <p>下面 4 个框依次填 — 实时给你 0/4 分,缺什么直接告诉你。<small style="color:var(--ink-3)">(这是 Codex 官方推荐的 prompt 框架,CC 用同一思路只是没显式命名)</small></p>
       <div class="pb4" id="pb4">
         <div class="pb4-grid" id="pb4-grid"></div>
@@ -1684,6 +2068,7 @@ git diff main --name-only | claude -p "review for security issues"</pre>
       <!-- 中级层:双轨 (Phase 5.5 Iter 25) -->
       <div data-level-only="intermediate">
         <h3 data-i18n="ch03-h-mid">中级 · 4 阶段循环 + verification</h3>
+        <p class="tip" data-i18n="ch03-tip-mid">verify-before-claim 把跑题降到 5%。</p>
 
         <div data-vendor-only="claude">
           <p>CC 官方推荐 <b>explore-plan-implement-commit 4 阶段</b>:</p>
@@ -1717,6 +2102,7 @@ git diff main --name-only | claude -p "review for security issues"</pre>
       <!-- 进阶层:双轨 (Phase 5.5 Iter 25) -->
       <div data-level-only="advanced">
         <h3 data-i18n="ch03-h-adv">进阶 · 工业级 prompt + 工作流打包</h3>
+        <p class="tip" data-i18n="ch03-tip-adv">好 prompt 写成 SKILL.md 复用。</p>
 
         <div data-vendor-only="claude">
           <p>CC 进阶把 prompt 当代码管理:</p>
@@ -1747,6 +2133,25 @@ git diff main --name-only | claude -p "review for security issues"</pre>
         <div class="pb-tag" style="color:var(--amb)">check yourself · 进阶</div>
         <p style="margin:0;color:var(--ink-2);font-size:13.5px">把 4 元素 + verification step 加到团队 PR template,你预估能减少多少返工?明天先在哪类任务试?</p>
       </div>
+      <!-- R9 Phase E B6b · Chapter quiz(quiz.js 渲染) -->
+      <aside class="chap-quiz" data-chapter="prompt" aria-labelledby="quiz-h-prompt">
+        <div class="chap-quiz-head">
+          <h4 id="quiz-h-prompt" data-i18n="quiz-h">章末小测 · 2 题</h4>
+        </div>
+        <div class="quiz-questions"></div>
+        <button class="quiz-submit" disabled data-i18n="quiz-submit">提交</button>
+        <div class="quiz-feedback" hidden role="status" aria-live="polite"></div>
+      </aside>
+
+      <!-- A7 · 相关阅读(R9 Phase E A.markup P1) -->
+      <aside class="related" aria-label="related chapters">
+        <h4 data-i18n="related-h">相关阅读</h4>
+        <ul>
+          <li><a href="#ch-flow" data-i18n="ch03-rel-1"><b>ch.05 · workflow</b> — 4 元素 prompt 嵌进 explore-plan-implement-commit</a></li>
+          <li><a href="#ch-context" data-i18n="ch03-rel-2"><b>ch.04 · CLAUDE.md</b> — 把"约束 + 不要碰"写进项目宪法,prompt 自然瘦</a></li>
+        </ul>
+      </aside>
+
       <button class="mark-read-btn" data-mark-read="prompt">○ 标记已读</button>
     </div>
   </div>
@@ -1808,6 +2213,7 @@ git diff main --name-only | claude -p "review for security issues"</pre>
         <!-- 小白层 -->
         <div data-level-only="beginner">
           <h3 data-i18n="ch04-h-beg">小白 · 一句话生成,200 行上限</h3>
+          <p class="tip" data-i18n="ch04-tip-beg">200 行硬上限,超了 AI 忽略一半。</p>
           <div data-vendor-only="claude">
             <p>第一次进项目,跑这一句:<code>/init</code> — Claude 扫一遍代码库,识别 stack / 测试框架 / 入口文件,生成 38 行左右的 starter <b>CLAUDE.md</b>。然后:</p>
             <ul style="font-size:14px;color:var(--ink-2);line-height:1.7;padding-left:24px;margin:0 0 14px">
@@ -1838,6 +2244,7 @@ git diff main --name-only | claude -p "review for security issues"</pre>
         <!-- 中级层 -->
         <div data-level-only="intermediate">
           <h3 data-i18n="ch04-h-mid">中级 · 多级 scope + 路径作用域</h3>
+          <p class="tip" data-i18n="ch04-tip-mid">4 级 scope:managed > local > project > user。</p>
 
           <div data-vendor-only="claude">
             <p>CC <b>4 级 scope</b>(<b>① 优先级最高 → ④ 最低</b>。冲突时高级别 win):</p>
@@ -1861,11 +2268,41 @@ git diff main --name-only | claude -p "review for security issues"</pre>
             </ul>
             <p>Codex 没有 CC 的 managed policy 等价(企业级强制)。**用 profile 实现近似效果**:<code>~/.codex/config.toml</code> 多套 profile,每个 profile 配不同 AGENTS.md 路径 / model / sandbox。<code>codex --profile work</code> 切换。</p>
           </div>
+
+          <!-- A9 · 5 条 CLAUDE.md 反模式(R9 Phase E A.markup P1 / L2.8) -->
+          <section class="anti-patterns">
+            <h4 data-i18n="ch04-anti-h">5 条 CLAUDE.md 反模式 vs 正解</h4>
+            <div class="b-vs-a">
+              <div class="bad"><span class="tag" data-i18n="ch04-anti-bad-1">❌ kitchen sink:200 行规则,Claude 忽略一半</span></div>
+              <div class="good"><span class="tag" data-i18n="ch04-anti-good-1">✓ 30 行精简,3 类 best practice + 版本戳</span></div>
+              <div class="bad"><span class="tag" data-i18n="ch04-anti-bad-2">❌ 写废话:"请认真写代码"等指令式空话</span></div>
+              <div class="good"><span class="tag" data-i18n="ch04-anti-good-2">✓ 只写 Claude 看代码猜不到的(目录约定 / 测试命令)</span></div>
+              <div class="bad"><span class="tag" data-i18n="ch04-anti-bad-3">❌ 与 Claude 对抗:"不要乱改 / 不要瞎想"</span></div>
+              <div class="good"><span class="tag" data-i18n="ch04-anti-good-3">✓ 写正向期望("先 plan 再 edit")+ 具体例子</span></div>
+              <div class="bad"><span class="tag" data-i18n="ch04-anti-bad-4">❌ 太长被忽略:5 页 wiki 抄过来</span></div>
+              <div class="good"><span class="tag" data-i18n="ch04-anti-good-4">✓ 分级:核心 200 行 + .claude/rules/ 路径作用域</span></div>
+              <div class="bad"><span class="tag" data-i18n="ch04-anti-bad-5">❌ 不更新:半年前 stack 已变,文件没改</span></div>
+              <div class="good"><span class="tag" data-i18n="ch04-anti-good-5">✓ CHANGELOG 段每月 review,弃用项 strikethrough</span></div>
+            </div>
+          </section>
+
+          <!-- B8 · 30 行 CLAUDE.md 起步填空(L1.1 Diataxis Tutorial 缺位 + L2.8 三件套补反例) -->
+          <section class="claude-md-fill" id="claude-md-fill">
+            <h4 data-i18n="ch04-fill-h">练习: 30 行 CLAUDE.md 起步</h4>
+            <p data-i18n="ch04-fill-p">填 4 个字段(类似 ch.03 pb4 sandbox),提交后规则评分。<small style="color:var(--ink-3)">(localStorage 持久化,不会丢)</small></p>
+            <textarea class="cmd-fill" data-key="project-name" rows="2" placeholder="项目简称(1-3 词,如 'web-app · React + Hono backend')"></textarea>
+            <textarea class="cmd-fill" data-key="commands" rows="3" placeholder="常用命令(2-3 行,如 'dev: pnpm dev / test: pnpm vitest run / deploy: pnpm wrangler deploy')"></textarea>
+            <textarea class="cmd-fill" data-key="conventions" rows="3" placeholder="编码约定(2-3 条,如 '@ alias 不用 ../../  · 测试和源文件同目录 · 不引新依赖')"></textarea>
+            <textarea class="cmd-fill" data-key="dont-touch" rows="2" placeholder="禁动文件(列表,如 '/migrations/* · /src/vendor/legacy-* · .env / wrangler.toml')"></textarea>
+            <button class="cmd-fill-submit" data-i18n="ch04-fill-submit">评分</button>
+            <div class="cmd-fill-feedback" hidden></div>
+          </section>
         </div>
 
         <!-- 进阶层 -->
         <div data-level-only="advanced">
           <h3 data-i18n="ch04-h-adv">进阶 · 节流 + auto memory</h3>
+          <p class="tip" data-i18n="ch04-tip-adv">auto-memory + /compact + /rewind 三杠杆。</p>
 
           <div data-vendor-only="claude">
             <p>CC 进阶 context 管理 4 招:</p>
@@ -1898,6 +2335,25 @@ git diff main --name-only | claude -p "review for security issues"</pre>
         <div class="pb-tag" style="color:var(--amb)">check yourself · 进阶</div>
         <p style="margin:0;color:var(--ink-2);font-size:13.5px">auto memory / /compact / /rewind / InstructionsLoaded hook 4 招中,哪个对你团队 token 账单杠杆最大?明天先试哪个?</p>
       </div>
+      <!-- R9 Phase E B6b · Chapter quiz(quiz.js 渲染) -->
+      <aside class="chap-quiz" data-chapter="context" aria-labelledby="quiz-h-context">
+        <div class="chap-quiz-head">
+          <h4 id="quiz-h-context" data-i18n="quiz-h">章末小测 · 2 题</h4>
+        </div>
+        <div class="quiz-questions"></div>
+        <button class="quiz-submit" disabled data-i18n="quiz-submit">提交</button>
+        <div class="quiz-feedback" hidden role="status" aria-live="polite"></div>
+      </aside>
+
+      <!-- A7 · 相关阅读(R9 Phase E A.markup P1) -->
+      <aside class="related" aria-label="related chapters">
+        <h4 data-i18n="related-h">相关阅读</h4>
+        <ul>
+          <li><a href="#ch06-mcp" data-i18n="ch04-rel-1"><b>ch.06 · 5 机制对比</b> — CLAUDE.md 太长?分流到 Skill / MCP / Hook</a></li>
+          <li><a href="#ch08-cost" data-i18n="ch04-rel-2"><b>ch.08 · cost</b> — context 越大 token 越贵,/compact 与 200 行上限的钱学</a></li>
+        </ul>
+      </aside>
+
       <button class="mark-read-btn" data-mark-read="context">○ 标记已读</button>
     </div>
   </div>
@@ -1938,7 +2394,8 @@ git diff main --name-only | claude -p "review for security issues"</pre>
         <!-- 小白层 -->
         <div data-level-only="beginner">
           <h3 data-i18n="ch05-h-beg">小白 · 看一次失败弧线</h3>
-          <p>真实的修 bug 不是一次成功——是<b>失败 → 诊断 → 修复</b>。在 ch.02 假终端里敲下面这条命令,看 12 行的"故意失败"演示:</p>
+          <p class="tip" data-i18n="ch05-tip-beg">失败弧线比成功演示更值得看。</p>
+          <p>真实的修 bug 不是一次成功——是<b>失败 → 诊断 → 修复</b>。在 <a href="#ch1">ch.02</a> 假终端里敲下面这条命令,看 12 行的"故意失败"演示:</p>
           <p><code>/demo fail-and-fix</code></p>
           <p>看到这个序列:第 1 次假设错(以为是 await 缺失)→ 测试 FAIL → 回头读代码 → 找到 race condition → 加 mutex → ✓ PASS。<b>关键学习</b>:测试失败 → 不要再试,先回头读代码。</p>
           <div class="pb-col pb-bad" style="border-left-color:var(--amb);margin:18px 0">
@@ -1951,6 +2408,7 @@ git diff main --name-only | claude -p "review for security issues"</pre>
         <!-- 中级层 -->
         <div data-level-only="intermediate">
           <h3 data-i18n="ch05-h-mid">中级 · explore-plan-implement-commit + verification</h3>
+          <p class="tip" data-i18n="ch05-tip-mid">explore-plan-implement-commit 缺一不可。</p>
 
           <div data-vendor-only="claude">
             <p>CC 推荐的 4 阶段循环(也是上面 wf 拖动的优化排列):</p>
@@ -1982,18 +2440,19 @@ git diff main --name-only | claude -p "review for security issues"</pre>
         <!-- 进阶层 + SDET 林姐子章节 -->
         <div data-level-only="advanced">
           <h3 data-i18n="ch05-h-adv">进阶 · SDET 专属:让 AI 帮你写 E2E(林姐 killer)</h3>
+          <p class="tip" data-i18n="ch05-tip-adv">page object 是反 vanity-test 第一招。</p>
           <p style="color:var(--amb);font-size:13px;font-style:italic">📌 这一节专为测试工程师写。如果你不写 E2E / unit test,可以跳到下一章。</p>
 
           <p><b>核心问题</b>:AI 写测试有 vanity test 风险——断言永远 pass 但没真测到的逻辑(<code>expect(x).to.be.ok</code> / 测了 mock 没测真实路径 / 等等)。Codex 文档里叫"vanity tests",CC best-practices 同等概念。</p>
 
-          <h3>3 个反 vanity-test 实践</h3>
+          <h3 data-i18n="ch05-adv-h-3">3 个反 vanity-test 实践</h3>
           <ol style="font-size:14px;color:var(--ink-2);line-height:1.7;padding-left:24px;margin:0 0 14px">
             <li><b class="kw">先写失败测试,再让 AI 修</b>:你写一个**应该失败**的测试(覆盖 bug),让 AI"改代码让这个测试通过,不要改测试本身"。AI 没法绕过去——只能真改逻辑</li>
             <li><b class="kw">AI 自查 prompt 模板</b>(下面有完整模板):每写完测试用这个 prompt 让 AI 自己审一遍"哪些断言可能 vanity"</li>
             <li><b class="kw">边界用例对照表</b>:写测试前,列出"应失败的输入 / 应成功的输入 / 边界 / 特殊符号 / 空值 / 超长" 6 类,**每类至少 1 个测试**</li>
           </ol>
 
-          <h3>AI 自查 prompt 模板(直接复制用)</h3>
+          <h3 data-i18n="ch05-adv-h-prompt">AI 自查 prompt 模板(直接复制用)</h3>
           <pre style="background:#06080680;border:1px solid var(--rule);padding:12px 16px;font-size:12.5px;color:var(--ink);line-height:1.55;margin:0 0 14px;white-space:pre-wrap">审查这个测试文件,标记可能是 vanity test 的断言:
 
 1. 断言只检查"返回值不为 null/undefined"——不算真测
@@ -2007,7 +2466,7 @@ git diff main --name-only | claude -p "review for security issues"</pre>
 - 给出"真测试"应该写什么(具体代码)
 - 标注严重度(严重 完全 vanity / 中 弱测 / 改进 微调)</pre>
 
-          <h3>page object / fixture 喂给 AI</h3>
+          <h3 data-i18n="ch05-adv-h-pom">page object / fixture 喂给 AI</h3>
           <div data-vendor-only="claude">
             <p>CC:在 CLAUDE.md 加一段 <code>## test framework</code>:</p>
             <pre style="background:#06080680;border:1px solid var(--rule);padding:10px 14px;font-size:12.5px;color:var(--ink-2);margin:0 0 14px">## test framework
@@ -2038,6 +2497,10 @@ description: Write Playwright E2E using our page objects
             <p style="margin:0 0 8px;color:var(--ink-2);font-size:13.5px">把上面三件套(CLAUDE.md/AGENTS.md test framework 段 + AI 自查 prompt 模板 + page object 命名约定)打包成你团队的 <b>SDET onboarding zip</b>:新 SDET 第一天克隆,8 个 SDET 都能用同一套生产 AI 测试。</p>
             <p style="margin:0;font-size:12px;color:var(--ink-3)"><b style="color:var(--amb)">林姐说:</b>这不是用 AI 写测试,这是把"测试工程的范式"喂给 AI,让它做"工程"而不是"代码生成"。</p>
           </div>
+          <!-- R9 Phase E E2 · sdet-pack.zip 下载 -->
+          <div data-level-only="advanced" style="background:rgba(143,209,122,0.06);border-left:3px solid var(--grn);padding:10px 14px;margin:14px 0;font-size:13.5px;color:var(--ink-2)">
+            <b style="color:var(--grn)">→ 下载 SDET onboarding pack</b>(<a href="assets/sdet-pack.zip" download class="dl-btn" style="color:var(--grn);text-decoration:underline">sdet-pack.zip</a> · ~16 KB · SDET 团队 onboarding)— 含 anti-vanity 三件套 prompt / page-object 命名约定 / CLAUDE.md template(<code>## test framework</code> 段 cypress/vitest/pytest 三栈范例)/ write-e2e Codex skill / verify.sh 自检脚本。<small style="color:var(--ink-3)">解压后 5 步上手 + SDET 团队 rollout checklist。</small>
+          </div>
         </div>
       </div>
       <div data-level-only="intermediate" class="pb-col pb-bad" style="border-left-color:var(--amb);margin:18px 0">
@@ -2048,6 +2511,25 @@ description: Write Playwright E2E using our page objects
         <div class="pb-tag" style="color:var(--amb)">check yourself · 进阶</div>
         <p style="margin:0;color:var(--ink-2);font-size:13.5px">anti-vanity-test 三件套(failure-first / AI 自查 / 边界对照),你团队明天最先采纳哪一招?用哪个 prompt 模板能复制粘贴上手?</p>
       </div>
+      <!-- R9 Phase E B6b · Chapter quiz(quiz.js 渲染) -->
+      <aside class="chap-quiz" data-chapter="debug" aria-labelledby="quiz-h-debug">
+        <div class="chap-quiz-head">
+          <h4 id="quiz-h-debug" data-i18n="quiz-h">章末小测 · 2 题</h4>
+        </div>
+        <div class="quiz-questions"></div>
+        <button class="quiz-submit" disabled data-i18n="quiz-submit">提交</button>
+        <div class="quiz-feedback" hidden role="status" aria-live="polite"></div>
+      </aside>
+
+      <!-- A7 · 相关阅读(R9 Phase E A.markup P1) -->
+      <aside class="related" aria-label="related chapters">
+        <h4 data-i18n="related-h">相关阅读</h4>
+        <ul>
+          <li><a href="#ch03-prompt" data-i18n="ch05-rel-1"><b>ch.03 · 4 元素 prompt</b> — verification 阶段用 done-when 校验,4 元素是入场券</a></li>
+          <li><a href="#ch-context" data-i18n="ch05-rel-2"><b>ch.04 · CLAUDE.md</b> — explore 阶段读哪些文件?让 CLAUDE.md 告诉它</a></li>
+        </ul>
+      </aside>
+
       <button class="mark-read-btn" data-mark-read="debug">○ 标记已读</button>
     </div>
   </div>
@@ -2101,12 +2583,13 @@ description: Write Playwright E2E using our page objects
         </ul>
       </aside>
       <div class="chap-body">
-        <h2>MCP / Skills / Hooks / Subagents · 我该用哪个?</h2>
+        <h2 data-i18n="ch06-h2">MCP / Skills / Hooks / Subagents · 我该用哪个?</h2>
         <p class="chap-lead">CC 和 Codex 都把"扩展能力"拆成 5 个互补机制:CLAUDE.md / Skill / MCP / Subagent / Hook(+ Plugin 打包层)。下面 1 棵决策树告诉你"我这个需求该用哪个"——这是 features-overview 触发器表的可交互版本。</p>
 
         <!-- 小白层 -->
         <div data-level-only="beginner">
           <h3 data-i18n="ch06-h-beg">小白 · MCP 是什么 + 1 个例子</h3>
+          <p class="tip" data-i18n="ch06-tip-beg">MCP 是给 Claude "外部数据感官"。</p>
           <p><b class="kw">MCP(Model Context Protocol)</b>把 AI 没法直接看到的外部数据"桥接"进来 — GitHub issues / Slack 消息 / 数据库 / Figma 设计稿。一行命令开通:</p>
           <div data-vendor-only="claude"><pre style="background:#06080680;border:1px solid var(--rule);padding:10px 14px;font-size:13px;color:var(--grn);margin:0 0 14px">claude mcp add github
 # 然后在 Claude 会话里:
@@ -2116,11 +2599,25 @@ description: Write Playwright E2E using our page objects
 # 会话内:
 "list our open issues with label 'bug'"</pre></div>
           <p>没 MCP 时:Claude 看不到 GitHub,你得手动复制 issue 文字给它。有 MCP:它直接拉。<b>这就是"工具扩展"的全部含义</b>。</p>
+
+          <!-- B7 · 小白 5 步装 GitHub MCP Tutorial(L1.1 Diataxis Tutorial 缺位修复) -->
+          <section class="mini-tutorial">
+            <h4 data-i18n="ch06-mcp-tut-h">小白 5 步装 GitHub MCP</h4>
+            <ol>
+              <li data-i18n="ch06-mcp-tut-1">命令: <code>claude mcp add github</code></li>
+              <li data-i18n="ch06-mcp-tut-2">重启 Claude Code(关掉再 <code>claude</code> 进会话)</li>
+              <li data-i18n="ch06-mcp-tut-3">在会话里 ask: <code>"list my open issues"</code></li>
+              <li data-i18n="ch06-mcp-tut-4">看响应是否含 issue list — 有 = 装好了</li>
+              <li data-i18n="ch06-mcp-tut-5">不需要时: <code>claude mcp remove github</code></li>
+            </ol>
+            <small data-i18n="ch06-mcp-tut-tip">第一次会要求你登录 GitHub OAuth。装好以后,以后每次 <code>claude</code> 启动会自动连。</small>
+          </section>
         </div>
 
         <!-- 中级层 -->
         <div data-level-only="intermediate">
           <h3 data-i18n="ch06-h-mid">中级 · 配置文件并排 · JSON vs TOML</h3>
+          <p class="tip" data-i18n="ch06-tip-mid">JSON 适合工具链,TOML 适合 profile。</p>
 
           <div data-vendor-only="claude">
             <p>CC 用 <b>JSON</b>(<code>.claude/settings.json</code>):</p>
@@ -2153,23 +2650,24 @@ bearer_token_env_var = "FIGMA_OAUTH_TOKEN"</pre>
             <p><b>OAuth 流</b>:<code>codex mcp login &lt;name&gt;</code>(配 callback port)。STDIO / HTTP / OAuth 三种 server 类型完整支持。</p>
           </div>
 
-          <p style="margin-top:16px"><b>双轨核心差异</b>:CC 用 JSON / Codex 用 TOML — <b>同一份语义,不同语法</b>。这是 ch.06 最直接的可见对比点(也是为啥不要在双轨之间狂搬配置文件,各自 /init 各自 /init 即可)。</p>
+          <p style="margin-top:16px"><b>双轨核心差异</b>:CC 用 JSON / Codex 用 TOML — <b>同一份语义,不同语法</b>。这是 <a href="#ch06-mcp">ch.06</a> 最直接的可见对比点(也是为啥不要在双轨之间狂搬配置文件,各自 /init 各自 /init 即可)。</p>
         </div>
 
         <!-- 进阶层 + ext-pick 决策树 markup -->
         <div data-level-only="advanced">
           <h3 data-i18n="ch06-h-adv">进阶 · 5 机制决策矩阵</h3>
+          <p class="tip" data-i18n="ch06-tip-adv">5 机制各管一档,不要混用。</p>
           <p><b>features-overview 的触发器表</b>(我们做了交互版):每种触发场景 → 推荐机制。一句话回答你纠结的"该用 CLAUDE.md 还是 Skill 还是 MCP 还是 Hook 还是 Plugin"。</p>
 
           <div class="dt" data-tree="ext-pick">
             <div class="dt-q">// 你的触发场景</div>
-            <h3 class="dt-h" style="margin:8px 0 12px;font-size:16px">下面哪个最像你的痛点?</h3>
+            <h3 class="dt-h" data-i18n="dt-ext-q" style="margin:8px 0 12px;font-size:16px">下面哪个最像你的痛点?</h3>
             <div class="dt-opts" data-q="need">
               <button class="dt-opt" data-v="mistake-twice">同样错误 Claude 重复犯 2 次</button>
-              <button class="dt-opt" data-v="same-prompt">反复打同一个 prompt</button>
-              <button class="dt-opt" data-v="external-data">数据 Claude 看不到</button>
-              <button class="dt-opt" data-v="long-research">探索任务输出会撑爆 context</button>
-              <button class="dt-opt" data-v="every-time">某操作每次必须发生</button>
+              <button class="dt-opt" data-v="same-prompt">反复打同一个 prompt<span class="anti-tag" aria-label="anti-pattern">⚠ Skill always-on 抢 context</span></button>
+              <button class="dt-opt" data-v="external-data">数据 Claude 看不到<span class="anti-tag" aria-label="anti-pattern">⚠ MCP 全开 → 启动 token 膨胀</span></button>
+              <button class="dt-opt" data-v="long-research">探索任务输出会撑爆 context<span class="anti-tag" aria-label="anti-pattern">⚠ Subagent 滥用 → 主会话延迟</span></button>
+              <button class="dt-opt" data-v="every-time">某操作每次必须发生<span class="anti-tag" aria-label="anti-pattern">⚠ Hook 死循环 → block 工具</span></button>
               <button class="dt-opt" data-v="team-share">另一仓库要相同配置</button>
             </div>
             <div class="dt-result">
@@ -2178,7 +2676,7 @@ bearer_token_env_var = "FIGMA_OAUTH_TOKEN"</pre>
             </div>
           </div>
 
-          <h3 style="margin-top:32px">5 机制 context 成本对比</h3>
+          <h3 data-i18n="ch06-adv-h-cost" style="margin-top:32px">5 机制 context 成本对比</h3>
           <div data-vendor-only="claude">
             <table style="width:100%;font-size:13px;border-collapse:collapse;margin:14px 0">
               <thead><tr style="border-bottom:1px solid var(--rule)">
@@ -2194,6 +2692,7 @@ bearer_token_env_var = "FIGMA_OAUTH_TOKEN"</pre>
                 <tr><td style="padding:8px 10px"><b>Hook</b></td><td style="padding:8px 10px">事件触发</td><td style="padding:8px 10px">0(除非返回输出)</td></tr>
               </tbody>
             </table>
+            <small style="display:block;color:var(--ink-3);font-size:12px;margin:4px 0 10px">注:自定义 commands 已并入 Skills(<code>.claude/commands/</code> 仍兼容,<code>.claude/skills/&lt;name&gt;/SKILL.md</code> 是新推荐写法)。</small>
             <p><b>组合模式</b>(常用):CLAUDE.md 写"全局规则" + Skill 装"工作流" + MCP 接"外部数据" + Hook 守"必须发生的事"(如 PostToolUse 跑 lint) + Subagent 隔离"会撑爆 context 的研究"。Plugin 把这一套打成可分享的 unit 给团队。</p>
           </div>
 
@@ -2222,6 +2721,38 @@ bearer_token_env_var = "FIGMA_OAUTH_TOKEN"</pre>
         <div class="pb-tag" style="color:var(--amb)">check yourself · 进阶</div>
         <p style="margin:0;color:var(--ink-2);font-size:13.5px">5 机制(CLAUDE.md / Skill / MCP / Subagent / Hook)决策矩阵看完,你团队过去 3 个月反复出现的问题对应哪个机制?(让 reflection 桥到 backlog)</p>
       </div>
+      <!-- R9 Phase E B6b · Chapter quiz(quiz.js 渲染) -->
+      <aside class="chap-quiz" data-chapter="mcp" aria-labelledby="quiz-h-mcp">
+        <div class="chap-quiz-head">
+          <h4 id="quiz-h-mcp" data-i18n="quiz-h">章末小测 · 2 题</h4>
+        </div>
+        <div class="quiz-questions"></div>
+        <button class="quiz-submit" disabled data-i18n="quiz-submit">提交</button>
+        <div class="quiz-feedback" hidden role="status" aria-live="polite"></div>
+      </aside>
+
+      <!-- A7 · 相关阅读(R9 Phase E A.markup P1) -->
+      <aside class="related" aria-label="related chapters">
+        <h4 data-i18n="related-h">相关阅读</h4>
+        <ul>
+          <li><a href="#ch-context" data-i18n="ch06-rel-1"><b>ch.04 · CLAUDE.md</b> — 5 机制是 CLAUDE.md 之外的杠杆,先把宪法写好再选</a></li>
+          <li><a href="#ch-cmpr" data-i18n="ch06-rel-2"><b>ch.07 · git workflow</b> — Hook + automations 在 PR review 里最值钱</a></li>
+        </ul>
+      </aside>
+
+      <!-- A13 · 2026 Q2 新增(R9 Phase E A.markup P1 · L2.7) -->
+      <aside class="new-features" data-level-only="advanced" aria-label="2026 Q2 additions">
+        <h4 data-i18n="ch06-new-h">2026 Q2 新增</h4>
+        <ul>
+          <li><code>/powerup</code> — interactive lessons with animated demos</li>
+          <li><code>/btw</code> — quick context inject without breaking flow</li>
+          <li><code>/teleport</code> — jump to specific session state</li>
+          <li><code>/rewind</code> — revert to checkpoint</li>
+          <li>Routines / Channels — async multi-session orchestration</li>
+        </ul>
+        <small>详见 docs.claude.com/changelog</small>
+      </aside>
+
       <button class="mark-read-btn" data-mark-read="mcp">○ 标记已读</button>
     </div>
   </div>
@@ -2301,9 +2832,9 @@ bearer_token_env_var = "FIGMA_OAUTH_TOKEN"</pre>
 
         <p data-i18n="ch7-p" style="margin-top:18px">Cursor 把 AI 嵌进编辑器，<b>diff 优先</b>——你看到代码再决定接不接受。Claude Code 是终端 agent，<b>计划优先</b>——它先把"打算干什么"写出来给你审。前者快，后者稳。复杂改动选后者，体力活选前者。</p>
 
-        <h3 style="margin-top:32px">把 Codex 加进来:三方对比</h3>
-        <p>同一个 PR 任务,三个工具各自跑一遍。拖中间两个手柄看 Cursor / Claude Code / Codex 三方差异 — <b>蓝色把手</b>切 Cursor↔CC,<b>绿色把手</b>切 CC↔Codex。</p>
-        <div class="cmpr3" id="cmpr3">
+        <h3 data-i18n="ch07-h-codex-add" style="margin-top:32px" data-level-only="advanced">把 Codex 加进来:三方对比</h3>
+        <p data-level-only="advanced">同一个 PR 任务,三个工具各自跑一遍。拖中间两个手柄看 Cursor / Claude Code / Codex 三方差异 — <b>蓝色把手</b>切 Cursor↔CC,<b>绿色把手</b>切 CC↔Codex。</p>
+        <div class="cmpr3" id="cmpr3" data-level-only="advanced">
           <div class="cmpr3-labels">
             <span>cursor</span>
             <span>claude code</span>
@@ -2376,10 +2907,11 @@ bearer_token_env_var = "FIGMA_OAUTH_TOKEN"</pre>
           <div class="cmpr3-h cmpr3-h2" id="cmpr3-h2" data-pct="66"></div>
         </div>
 
-        <h3 style="margin-top:32px">git workflow:从 commit 到 PR review</h3>
+        <h3 data-i18n="ch07-h-git-wf" style="margin-top:32px">git workflow:从 commit 到 PR review</h3>
 
         <!-- 小白层 -->
         <div data-level-only="beginner">
+          <p class="tip" data-i18n="ch07-tip-beg">commit message 让 AI 写,通常更好。</p>
           <p>不用记 git 命令,一句话搞定:</p>
           <div data-vendor-only="claude"><pre style="background:#06080680;border:1px solid var(--rule);padding:10px 14px;font-size:13px;color:var(--grn);margin:0 0 14px">claude "commit my changes with a descriptive message"
 claude "create a pr for these changes"</pre></div>
@@ -2397,6 +2929,7 @@ claude "create a pr for these changes"</pre></div>
         <!-- 中级层:双轨 -->
         <div data-level-only="intermediate">
           <h3 data-i18n="ch07-h-mid">中级 · CI 集成 + 自动 PR review</h3>
+          <p class="tip" data-i18n="ch07-tip-mid">gh CLI 装上,CC 自动用,免 rate limit。</p>
 
           <div data-vendor-only="claude">
             <p>CC 中级 git 工具链:</p>
@@ -2422,6 +2955,7 @@ claude "create a pr for these changes"</pre></div>
         <!-- 进阶层:双轨 -->
         <div data-level-only="advanced">
           <h3 data-i18n="ch07-h-adv">进阶 · 企业 CI + 云端深度 review</h3>
+          <p class="tip" data-i18n="ch07-tip-adv">ultrareview 多 agent 并行 = 严肃团队 baseline。</p>
 
           <div data-vendor-only="claude">
             <ul style="font-size:14px;color:var(--ink-2);line-height:1.7;padding-left:24px;margin:0 0 14px">
@@ -2449,10 +2983,15 @@ claude "create a pr for these changes"</pre></div>
         <table style="width:100%;border-collapse:collapse;font-size:13.5px;color:var(--ink-2)">
           <thead><tr style="border-bottom:1px solid var(--rule-soft)"><th style="text-align:left;padding:6px 10px 6px 0;color:var(--ink-3);font-weight:500">Cursor 你做的事</th><th style="text-align:left;padding:6px 10px;color:var(--ink-3);font-weight:500">CC / Codex 怎么做</th></tr></thead>
           <tbody>
-            <tr><td style="padding:8px 10px 8px 0;border-bottom:1px solid var(--rule-soft);vertical-align:top"><code>.cursorrules</code> 项目规则</td><td style="padding:8px 10px;border-bottom:1px solid var(--rule-soft);vertical-align:top"><code>CLAUDE.md</code> / <code>AGENTS.md</code> 放仓库根,每次会话自动读(参 ch.04)</td></tr>
+            <tr><td style="padding:8px 10px 8px 0;border-bottom:1px solid var(--rule-soft);vertical-align:top"><code>.cursorrules</code> 项目规则</td><td style="padding:8px 10px;border-bottom:1px solid var(--rule-soft);vertical-align:top"><code>CLAUDE.md</code> / <code>AGENTS.md</code> 放仓库根,每次会话自动读(参 <a href="#ch-context">ch.04</a>)</td></tr>
             <tr><td style="padding:8px 10px 8px 0;border-bottom:1px solid var(--rule-soft);vertical-align:top"><kbd>⌘K</kbd> inline 编辑选中代码</td><td style="padding:8px 10px;border-bottom:1px solid var(--rule-soft);vertical-align:top"><b>没有等价</b> — 终端用自然语言:"把这段 <code>if (x)</code> 改成 <code>if (x?.foo)</code>"</td></tr>
             <tr><td style="padding:8px 10px 8px 0;border-bottom:1px solid var(--rule-soft);vertical-align:top"><kbd>Tab</kbd> autocomplete</td><td style="padding:8px 10px;border-bottom:1px solid var(--rule-soft);vertical-align:top"><b>没有等价</b> — CC 是对话式;切回 IDE autocomplete 即可</td></tr>
             <tr><td style="padding:8px 10px 8px 0;vertical-align:top"><b>Composer</b>(多文件 chat)</td><td style="padding:8px 10px;vertical-align:top">CC 默认 <b>agent loop</b> 自带多文件感知 + plan 模式</td></tr>
+            <!-- A15 · 4 rows append (R9 Phase E A.markup P1 / L3.13 muscle memory mapping) -->
+            <tr><td style="padding:8px 10px 8px 0;border-top:1px solid var(--rule-soft);vertical-align:top"><kbd>@</kbd> symbol attach files</td><td style="padding:8px 10px;border-top:1px solid var(--rule-soft);vertical-align:top"><code>@file</code> reference — CC 读到 <code>@path/to/x.ts</code> 自动加载文件;Cursor 拉文件,CC 引用文件</td></tr>
+            <tr><td style="padding:8px 10px 8px 0;border-top:1px solid var(--rule-soft);vertical-align:top">Cursor <b>Composer Agent</b> mode</td><td style="padding:8px 10px;border-top:1px solid var(--rule-soft);vertical-align:top">CC <code>agent</code> mode(4 阶段:explore → plan → implement → commit)— Composer 一步,CC 拆四段</td></tr>
+            <tr><td style="padding:8px 10px 8px 0;border-top:1px solid var(--rule-soft);vertical-align:top">Cursor <b>Apply All / Reject All</b> UI</td><td style="padding:8px 10px;border-top:1px solid var(--rule-soft);vertical-align:top">CC <b>plan + diff 终端 review</b>:plan 阶段先看自然语言计划,implement 阶段每个 diff 显式 [y/N/edit]</td></tr>
+            <tr><td style="padding:8px 10px 8px 0;border-top:1px solid var(--rule-soft);vertical-align:top">Cursor <b>Composer terminal</b></td><td style="padding:8px 10px;border-top:1px solid var(--rule-soft);vertical-align:top">CC <b>native CLI</b> — 这是<b>语义最大差距</b>:Cursor 把 terminal 嵌进编辑器,CC 把编辑能力嵌进终端</td></tr>
           </tbody>
         </table>
         <p style="margin:10px 0 0;font-size:12.5px;color:var(--ink-3)"><b style="color:var(--blu)">建议</b>:Cursor 留着写 <b>小修小补 + 单文件 inline edit</b>,CC 接管 <b>multi-file refactor + 长会话 agent task</b>。两者并用不冲突。</p>
@@ -2465,6 +3004,25 @@ claude "create a pr for these changes"</pre></div>
         <div class="pb-tag" style="color:var(--amb)">check yourself · 进阶</div>
         <p style="margin:0;color:var(--ink-2);font-size:13.5px">PR review 自动化,你团队会先用 ultrareview(并行多 agent)还是 GitHub Actions + <code>claude --from-pr</code>?ROI 拐点在哪?</p>
       </div>
+      <!-- R9 Phase E B6b · Chapter quiz(quiz.js 渲染) -->
+      <aside class="chap-quiz" data-chapter="git" aria-labelledby="quiz-h-git">
+        <div class="chap-quiz-head">
+          <h4 id="quiz-h-git" data-i18n="quiz-h">章末小测 · 2 题</h4>
+        </div>
+        <div class="quiz-questions"></div>
+        <button class="quiz-submit" disabled data-i18n="quiz-submit">提交</button>
+        <div class="quiz-feedback" hidden role="status" aria-live="polite"></div>
+      </aside>
+
+      <!-- A7 · 相关阅读(R9 Phase E A.markup P1) -->
+      <aside class="related" aria-label="related chapters">
+        <h4 data-i18n="related-h">相关阅读</h4>
+        <ul>
+          <li><a href="#ch06-mcp" data-i18n="ch07-rel-1"><b>ch.06 · 扩展机制</b> — automations 触发 PR 事件背后是 hook + subagent</a></li>
+          <li><a href="#ch08-cost" data-i18n="ch07-rel-2"><b>ch.08 · cost</b> — ultrareview 多 agent 并行 vs claude --from-pr 的 ROI 拐点</a></li>
+        </ul>
+      </aside>
+
       <button class="mark-read-btn" data-mark-read="git">○ 标记已读</button>
     </div>
   </div>
@@ -2529,12 +3087,13 @@ claude "create a pr for these changes"</pre></div>
         </ul>
       </aside>
       <div class="chap-body">
-        <h2>Token 是最贵的资源 — 不是钱,是 context</h2>
+        <h2 data-i18n="ch08-h2">Token 是最贵的资源 — 不是钱,是 context</h2>
         <p class="chap-lead">订阅 / API key / 团队 plan 怎么选?下面计算器实时给你答案。但首先要懂:成本控制本质上是 <b>context 控制</b> — context 满了 = 性能下降,token 烧光是结果不是原因。</p>
 
         <!-- 小白层 -->
         <div data-level-only="beginner">
           <h3 data-i18n="ch08-h-beg">小白 · /cost 看花费 + 订阅决策</h3>
+          <p class="tip" data-i18n="ch08-tip-beg">/cost 看一眼,先决定订阅再谈节流。</p>
           <div data-vendor-only="claude">
             <p>每次会话敲 <code>/cost</code> 看本轮花了多少:</p>
             <pre style="background:#06080680;border:1px solid var(--rule);padding:10px 14px;font-size:13px;color:var(--ink-2);margin:0 0 14px"><span style="color:var(--ink-3)">Session · started 14:02 (37 min ago)</span>
@@ -2564,6 +3123,7 @@ claude "create a pr for these changes"</pre></div>
         <!-- 中级层:4 节流杠杆 -->
         <div data-level-only="intermediate">
           <h3 data-i18n="ch08-h-mid">中级 · 4 节流杠杆</h3>
+          <p class="tip" data-i18n="ch08-tip-mid">4 节流杠杆中嵌套 CLAUDE.md 最被低估。</p>
 
           <div data-vendor-only="claude">
             <p>CC 4 节流杠杆(best-practices 原话):</p>
@@ -2590,6 +3150,7 @@ claude "create a pr for these changes"</pre></div>
         <!-- 进阶层 + calc markup -->
         <div data-level-only="intermediate advanced">
           <h3 data-i18n="ch08-h-adv">进阶 · 真实成本计算器(Marcus 团队 ROI)</h3>
+          <p class="tip" data-i18n="ch08-tip-adv">breakeven 看消息数,不是 token 数。</p>
           <p>输入团队规模 + 月使用强度 → 实时算出 <b>CC 订阅 / Codex 订阅 / API key</b> 三路月费用估算 + 推荐组合。</p>
 
           <div class="calc" id="calc">
@@ -2622,7 +3183,7 @@ claude "create a pr for these changes"</pre></div>
 
           <p style="margin-top:18px;font-size:12px;color:var(--ink-3)"><b>注:</b>数字基于 2026-04 Anthropic / OpenAI 官方公开 pricing 估算,5 小时窗口规则简化为月度。Anthropic / OpenAI 都在频繁调整 quota,**真实部署前用计算器估算后,再去 docs.claude.com / developers.openai.com 校准本月数字**。</p>
 
-          <h3 style="margin-top:32px">Marcus 团队 ROI 决策矩阵</h3>
+          <h3 data-i18n="ch08-adv-h-roi" style="margin-top:32px">Marcus 团队 ROI 决策矩阵</h3>
           <div data-vendor-only="claude">
             <ul style="font-size:14px;color:var(--ink-2);line-height:1.7;padding-left:24px;margin:0 0 14px">
               <li><b class="kw">个人开发(1 人)</b>:Pro $20 1-2 次/周 / Max $100 每天用</li>
@@ -2643,7 +3204,7 @@ claude "create a pr for these changes"</pre></div>
             </ul>
           </div>
 
-          <h3 style="margin-top:32px">省钱口诀</h3>
+          <h3 data-i18n="ch08-adv-h-tips" style="margin-top:32px">省钱口诀</h3>
           <p>3 句话总结:</p>
           <ol style="font-size:14px;color:var(--ink-2);line-height:1.8;padding-left:24px;margin:0 0 14px">
             <li><b>"短 prompt 比便宜模型省更多"</b>——精简 4 元素能省 30-50% token,换 mini 模型只省 30%</li>
@@ -2660,6 +3221,25 @@ claude "create a pr for these changes"</pre></div>
         <div class="pb-tag" style="color:var(--amb)">check yourself · 进阶</div>
         <p style="margin:0;color:var(--ink-2);font-size:13.5px">breakeven 计算结果让你<b>该上订阅还是 API key</b>?如果团队规模翻倍,这个答案变吗?cache hit 折扣可能改变拐点吗?</p>
       </div>
+      <!-- R9 Phase E B6b · Chapter quiz(quiz.js 渲染) -->
+      <aside class="chap-quiz" data-chapter="cost" aria-labelledby="quiz-h-cost">
+        <div class="chap-quiz-head">
+          <h4 id="quiz-h-cost" data-i18n="quiz-h">章末小测 · 2 题</h4>
+        </div>
+        <div class="quiz-questions"></div>
+        <button class="quiz-submit" disabled data-i18n="quiz-submit">提交</button>
+        <div class="quiz-feedback" hidden role="status" aria-live="polite"></div>
+      </aside>
+
+      <!-- A7 · 相关阅读(R9 Phase E A.markup P1) -->
+      <aside class="related" aria-label="related chapters">
+        <h4 data-i18n="related-h">相关阅读</h4>
+        <ul>
+          <li><a href="#ch-context" data-i18n="ch08-rel-1"><b>ch.04 · context 节流</b> — 4 节流杠杆里"嵌套 CLAUDE.md"是最被低估的</a></li>
+          <li><a href="#ch-pit" data-i18n="ch08-rel-2"><b>ch.09 · 翻车清单</b> — context 爆表 (pitfall 05) 是最贵的翻车</a></li>
+        </ul>
+      </aside>
+
       <button class="mark-read-btn" data-mark-read="cost">○ 标记已读</button>
     </div>
   </div>
@@ -2681,8 +3261,10 @@ claude "create a pr for these changes"</pre></div>
       <div class="chap-body">
         <h2 data-i18n="ch9-h">六种翻车，按发生频率排序</h2>
         <p class="chap-lead" data-i18n="ch9-lead">这些都是真实出现过的事故。每张卡片都包含：症状、根因、避免方式。把它当 checklist——开新会话前过一遍。</p>
+        <p class="tip" data-level-only="beginner" data-i18n="ch09-tip-beg">六张卡当开会前 checklist 过一遍。</p>
+        <p class="tip" data-level-only="intermediate" data-i18n="ch09-tip-mid">install/auth 占 70% 翻车,值得团队 onboarding。</p>
 
-        <h3 class="sr-only">翻车清单 · 6 张</h3>
+        <h3 class="sr-only" data-i18n="ch09-sr-h">翻车清单 · 6 张</h3>
         <div class="minichaps">
           <div class="mini">
             <div class="num">pitfall · 01</div>
@@ -2730,49 +3312,50 @@ claude "create a pr for these changes"</pre></div>
           <!-- Phase 5.5 Iter 31 · Error Museum 14 张追加 (Yuki killer, 基于 troubleshoot-install) -->
 
           <!-- Install errors -->
-          <div class="mini">
+          <p class="cat-rule" data-cat="install" data-i18n="ch09-cat-install"><b>install 类规律</b>:70% 是环境异质性(WSL / Docker / 公司 proxy / 老 macOS / 32-bit Windows)</p>
+          <div class="mini" data-cat="install">
             <div class="num">pitfall · 07 · install</div>
             <h4>command not found: claude</h4>
             <div class="sub">装上但敲 claude 没反应</div>
             <p>PATH 没加。Native install 把 claude 放在 <code>~/.local/bin/</code>,默认 zsh 不在 PATH。<b>解药</b>:加一行到 ~/.zshrc 然后 source。</p>
             <div class="demo"><span class="ok">$</span> echo 'export PATH="$HOME/.local/bin:$PATH"' &gt;&gt; ~/.zshrc<br><span class="ok">$</span> source ~/.zshrc<br><span class="ok">$</span> claude --version</div>
           </div>
-          <div class="mini">
+          <div class="mini" data-cat="install">
             <div class="num">pitfall · 08 · install</div>
             <h4>curl: (56) Failure writing</h4>
             <div class="sub">下载到一半网络断</div>
             <p>对付公司防火墙 / 不稳定网络。<b>解药</b>:retry 或换 Homebrew/WinGet 路径。corp proxy 设 HTTPS_PROXY 环境变量。</p>
             <div class="demo"><span class="ok">$</span> export HTTPS_PROXY=http://proxy.x.com:8080<br><span class="ok">$</span> curl -fsSL https://claude.ai/install.sh | bash<br><span class="dim">// or: brew install --cask claude-code</span></div>
           </div>
-          <div class="mini">
+          <div class="mini" data-cat="install">
             <div class="num">pitfall · 09 · install</div>
             <h4>TLS connect error</h4>
             <div class="sub">SSL 握手失败</div>
             <p>常因系统 CA 证书过期或公司代理做 TLS 拦截。<b>解药</b>:更新 CA(<code>apt install ca-certificates</code>)或指定 corporate CA bundle。</p>
             <div class="demo"><span class="ok">$</span> sudo apt-get install ca-certificates<br><span class="ok">$</span> curl --cacert /path/corp-ca.pem -fsSL https://claude.ai/install.sh | bash<br><span class="dim">// 配 NODE_EXTRA_CA_CERTS 让运行时也信任</span></div>
           </div>
-          <div class="mini">
+          <div class="mini" data-cat="install">
             <div class="num">pitfall · 10 · install</div>
-            <h4>Killed (低内存 Linux)</h4>
+            <h4 data-i18n="pf-killed-h">Killed (低内存 Linux)</h4>
             <div class="sub">VPS / 廉价 Cloud instance install 半路被 OOM kill</div>
             <p>Claude Code 安装需要 ≥4GB RAM。<b>解药</b>:加 2GB swap 文件或升级 instance。</p>
             <div class="demo"><span class="ok">$</span> sudo fallocate -l 2G /swapfile<br><span class="ok">$</span> sudo chmod 600 /swapfile &amp;&amp; sudo mkswap /swapfile<br><span class="ok">$</span> sudo swapon /swapfile</div>
           </div>
-          <div class="mini">
+          <div class="mini" data-cat="install">
             <div class="num">pitfall · 11 · install</div>
-            <h4>shell 命令搞错</h4>
+            <h4 data-i18n="pf-shell-h">shell 命令搞错</h4>
             <div class="sub">Windows PS vs CMD 命令搞混</div>
             <p>Windows 上 PowerShell 和 CMD 用<b>不同安装命令</b>。看到 <code>'irm' is not recognized</code> 就是在 CMD 里跑了 PS 命令。</p>
             <div class="demo"><span class="dim">// PowerShell:</span><br><span class="ok">PS&gt;</span> irm https://claude.ai/install.ps1 | iex<br><span class="dim">// CMD:</span><br><span class="ok">C:\&gt;</span> curl -fsSL https://claude.ai/install.cmd -o install.cmd &amp;&amp; install.cmd</div>
           </div>
-          <div class="mini">
+          <div class="mini" data-cat="install">
             <div class="num">pitfall · 12 · install</div>
             <h4>WSL1 exec format error</h4>
             <div class="sub">WSL1 加载二进制失败</div>
             <p>WSL1 的 loader 处理不了新版 Claude Code 的程序头。<b>解药</b>:升 WSL2 一行命令搞定。</p>
             <div class="demo"><span class="ok">PS&gt;</span> wsl --set-version &lt;DistroName&gt; 2<br><span class="dim">// 不能升的话用 ld-linux-x86-64 wrapper(临时)</span></div>
           </div>
-          <div class="mini">
+          <div class="mini" data-cat="install">
             <div class="num">pitfall · 13 · install</div>
             <h4>macOS dyld error</h4>
             <div class="sub">macOS 太老</div>
@@ -2781,53 +3364,55 @@ claude "create a pr for these changes"</pre></div>
           </div>
 
           <!-- Auth errors -->
-          <div class="mini">
+          <p class="cat-rule" data-cat="auth" data-i18n="ch09-cat-auth"><b>auth 类规律</b>:多账号 + 跨设备 token 易冲突(API key 抢订阅 / OAuth 在 SSH 里失败)</p>
+          <div class="mini" data-cat="auth">
             <div class="num">pitfall · 14 · auth</div>
             <h4>OAuth invalid code</h4>
             <div class="sub">浏览器登录但贴 code 失败</div>
             <p>code 过期或复制不完整。<b>解药</b>:重新打开 OAuth 页,5 分钟内贴。SSH/远程时按 <kbd>c</kbd> 复制 URL,在<b>本地</b>浏览器打开。</p>
             <div class="demo"><span class="warn">!</span> OAuth error: Invalid code<br><span class="dim">  → 重发 /login,看终端打印的 URL,</span><br><span class="dim">    本地浏览器打开,quick paste back</span></div>
           </div>
-          <div class="mini">
+          <div class="mini" data-cat="auth">
             <div class="num">pitfall · 15 · auth</div>
             <h4>403 Forbidden after login</h4>
             <div class="sub">登录成功但请求被拒</div>
             <p>**Pro/Max 用户**:订阅过期,去 claude.ai/settings 看。**Console 用户**:account 没"Claude Code"或"Developer" role,管理员在 Anthropic Console 给。**proxy**:公司代理拦了,设 NODE_EXTRA_CA_CERTS。</p>
             <div class="demo"><span class="warn">×</span> API Error: 403 forbidden<br><span class="dim">  → 检查 claude.ai/settings 订阅</span><br><span class="dim">  → 或 Console → Members → role</span></div>
           </div>
-          <div class="mini">
+          <div class="mini" data-cat="auth">
             <div class="num">pitfall · 16 · auth</div>
-            <h4>ANTHROPIC_API_KEY 抢了订阅</h4>
+            <h4 data-i18n="pf-apikey-h">ANTHROPIC_API_KEY 抢了订阅</h4>
             <div class="sub">"This organization has been disabled" 但订阅明明 ok</div>
             <p>shell profile 里有老 API key 环境变量,优先于订阅 OAuth。**典型 quietly 烧别人的钱场景**。<b>解药</b>:unset 并清理 shell 配置。</p>
             <div class="demo"><span class="ok">$</span> unset ANTHROPIC_API_KEY<br><span class="ok">$</span> grep -r ANTHROPIC_API_KEY ~/.zshrc ~/.bashrc ~/.profile<br><span class="ok">$</span> /status <span class="dim"># 在 Claude 内确认认证方式</span></div>
           </div>
-          <div class="mini">
+          <div class="mini" data-cat="auth">
             <div class="num">pitfall · 17 · auth</div>
-            <h4>OAuth 在 SSH/容器里失败</h4>
+            <h4 data-i18n="pf-oauth-h">OAuth 在 SSH/容器里失败</h4>
             <div class="sub">浏览器开在错的机器</div>
             <p>WSL2 / SSH / Docker 都会让 OAuth callback 找不到对应浏览器。<b>解药</b>:复制 URL 到本地浏览器,登录后贴 code 回 CLI;或 <code>codex auth login</code> / <code>claude auth login</code> 从 stdin 读。</p>
             <div class="demo"><span class="ok">$</span> export BROWSER="/mnt/c/.../chrome.exe"  <span class="dim"># WSL2</span><br><span class="ok">$</span> claude auth login &lt; code.txt  <span class="dim"># 或 stdin</span></div>
           </div>
 
           <!-- Runtime errors -->
-          <div class="mini">
+          <p class="cat-rule" data-cat="runtime" data-i18n="ch09-cat-runtime"><b>runtime 类规律</b>:Sandbox 拒命令 + Hooks 没 fire 占主流(配置错位 + 路径权限)</p>
+          <div class="mini" data-cat="runtime">
             <div class="num">pitfall · 18 · runtime</div>
-            <h4>Sandbox 拒命令(Codex)</h4>
+            <h4 data-i18n="pf-sandbox-h">Sandbox 拒命令(Codex)</h4>
             <div class="sub">明明无害的命令被沙盒拦</div>
             <p>Codex 默认 <code>workspace-write</code>,工作树外写就拒。<b>解药</b>:确认是否真要写外面 → 是 → <code>/permissions</code> 批准 / 否 → cd 到正确 workspace。</p>
             <div class="demo"><span class="warn">×</span> sandbox blocked: write to /tmp/foo<br><span class="dim">  → /permissions allow tmp / 或 cd 到 workspace</span></div>
           </div>
-          <div class="mini">
+          <div class="mini" data-cat="runtime">
             <div class="num">pitfall · 19 · runtime</div>
-            <h4>Hooks 没 fire(CC)</h4>
+            <h4 data-i18n="pf-hooks-h">Hooks 没 fire(CC)</h4>
             <div class="sub">配了 PostToolUse hook 但没触发</div>
             <p>常见原因:hook 路径错 / settings.json 缩进或 JSON 语法错 / hook 脚本没 +x 权限。<b>解药</b>:用 InstructionsLoaded hook 调试,看哪些文件加载了。</p>
             <div class="demo"><span class="ok">$</span> /hooks <span class="dim"># 列当前加载的</span><br><span class="ok">$</span> chmod +x .claude/hooks/post-edit.sh<br><span class="ok">$</span> claude --debug-hooks</div>
           </div>
-          <div class="mini">
+          <div class="mini" data-cat="runtime">
             <div class="num">pitfall · 20 · runtime</div>
-            <h4>Auto-compact 反复触发</h4>
+            <h4 data-i18n="pf-compact-h">Auto-compact 反复触发</h4>
             <div class="sub">长会话每隔几分钟卡一下</div>
             <p>context 接近上限时 auto-compact 摘要历史,但摘要本身耗 token,会堆叠。<b>解药</b>:主动 <code>/compact &lt;instructions&gt;</code> 给具体指令,或 <code>/clear</code> 完全重启 + 用 SPEC.md 接力。</p>
             <div class="demo"><span class="warn">!</span> auto-compact triggered (3rd time in 10min)<br><span class="dim">  → /clear 然后 SPEC.md 接力新会话</span></div>
@@ -2837,13 +3422,14 @@ claude "create a pr for these changes"</pre></div>
         <!-- 进阶层 (Phase 5.5 Iter 31): Error Museum reflection + 双轨 troubleshoot 入口 -->
         <div data-level-only="advanced">
           <h3 data-i18n="ch09-h-adv">进阶 · Error Museum 的两条隐含规律</h3>
+          <p class="tip" data-i18n="ch09-tip-adv">错误是同行者,把它写成卡片传下去。</p>
           <p>看完 20 张卡片,你会发现两条规律(<b>Yuki 教学法</b>:从样本看模式比记单个 case 强):</p>
           <ol style="font-size:14px;color:var(--ink-2);line-height:1.7;padding-left:24px;margin:0 0 14px">
             <li><b class="kw">"安装 + 认证"占 70% 翻车</b> — install/auth 类(pitfall 7-17)11/20 张。这意味着<b>团队 onboarding</b> 时把这 11 个错误打成 checklist,新人翻过即可少踩 11 个坑</li>
             <li><b class="kw">"环境特殊性"是隐藏成本</b> — WSL / Docker / 公司 proxy / 老 macOS / 32-bit Windows 各自有专属翻车。<b>同质环境团队</b>(全 macOS 14 + 公网)节省的不只是钱,是这部分 troubleshoot 时间</li>
           </ol>
 
-          <h3>双轨 troubleshoot 入口</h3>
+          <h3 data-i18n="ch09-adv-h-ts">双轨 troubleshoot 入口</h3>
           <p>遇到上面没列的错误:</p>
           <div data-vendor-only="claude">
             <ul style="font-size:14px;color:var(--ink-2);line-height:1.7;padding-left:24px;margin:0 0 14px">
@@ -2874,7 +3460,88 @@ claude "create a pr for these changes"</pre></div>
         <div class="pb-tag" style="color:var(--amb)">check yourself · 中级</div>
         <p style="margin:0;color:var(--ink-2);font-size:13.5px"><b style="color:var(--amb)">反思:</b>20 张卡里你哪张最眼熟?当时你花了多久才解决?有了这张卡之后,下次同样问题最快几分钟?</p>
       </div>
+      <!-- R9 Phase E B6b · Chapter quiz(quiz.js 渲染) -->
+      <aside class="chap-quiz" data-chapter="pitfalls" aria-labelledby="quiz-h-pitfalls">
+        <div class="chap-quiz-head">
+          <h4 id="quiz-h-pitfalls" data-i18n="quiz-h">章末小测 · 2 题</h4>
+        </div>
+        <div class="quiz-questions"></div>
+        <button class="quiz-submit" disabled data-i18n="quiz-submit">提交</button>
+        <div class="quiz-feedback" hidden role="status" aria-live="polite"></div>
+      </aside>
+
+      <!-- A7 · 相关阅读(R9 Phase E A.markup P1) -->
+      <aside class="related" aria-label="related chapters">
+        <h4 data-i18n="related-h">相关阅读</h4>
+        <ul>
+          <li><a href="#ch01-install" data-i18n="ch09-rel-1"><b>ch.01 · install</b> — 70% 翻车在装上之前就能预防,把 11 张 install 卡当 onboarding</a></li>
+          <li><a href="#ch-context" data-i18n="ch09-rel-2"><b>ch.04 · CLAUDE.md</b> — 沉默重构 / 幽灵导入 用 CLAUDE.md "不要碰"段就能挡住</a></li>
+        </ul>
+      </aside>
+
       <button class="mark-read-btn" data-mark-read="pitfalls">○ 标记已读</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ch.10 capstone · 端到端实战(R9 E1 路线 A)═══════════════════════════════ -->
+<section class="chap" id="ch-capstone">
+  <div class="shell">
+    <div class="chap-row">
+      <aside class="chap-side">
+        <div class="chap-num">10 / capstone</div>
+        <div class="chap-tag" data-i18n="ch10-tag">端到端实战</div>
+        <ul class="chap-meta">
+          <li>do · 60-90 min</li>
+          <li>level · ◉◉◉◉○</li>
+          <li>create</li>
+        </ul>
+      </aside>
+      <div class="chap-body">
+        <h2 data-i18n="ch10-h">capstone · 用 cc-tutorial 全套给开源 repo 加 PR</h2>
+        <p class="chap-lead" data-i18n="ch10-lead">9 章读完了。下载半成品 repo,60-90 分钟内用 5 章脊椎(ch.03 prompt + ch.04 CLAUDE.md + ch.05 4 阶段循环 + ch.08 cost + ch.09 反例)把 3 个 failing test 变绿。完成后填自评 form 看你 5 维度得分。</p>
+
+        <div class="capstone-intro">
+          <p><b>5 章脊椎</b>:ch.03 写 4 元素 prompt → ch.04 填 CLAUDE.md 4 空 → ch.05 explore-plan-implement-commit → ch.08 token 预算 ≤ $0.30 → ch.09 主动避 3 反例(幽灵导入 / 沉默重构 / 假绿测试)。</p>
+          <p><b>验收</b>:<code>npm test</code> 4 pass · <code>git diff --stat</code> 只动 <code>src/calculator.js</code> · self-assess form 总分 ≥ 12/15 = 通过。</p>
+          <p><b>v1.1 deferred</b>:多 fixture(notebook / Figma → app / 真开源 PR)· 在线 sandbox 跑 vitest · 评分自动化 · 跨设备进度同步。</p>
+        </div>
+
+        <h3 data-i18n="ch10-dl-h">下载工件</h3>
+        <div class="capstone-dl">
+          <a class="capstone-dl-btn primary" href="assets/capstone/capstone-repo.zip" download>
+            <span>⬇ capstone-repo.zip</span><span class="sz">7.5 KB · 9 文件</span>
+          </a>
+          <a class="capstone-dl-btn" href="assets/capstone/task.md" target="_blank" rel="noopener">
+            <span>看 task.md</span><span class="sz">完整任务说明</span>
+          </a>
+          <a class="capstone-dl-btn" href="assets/capstone/rubric.json" target="_blank" rel="noopener">
+            <span>看 rubric.json</span><span class="sz">5 × 3 双语</span>
+          </a>
+        </div>
+
+        <h3 data-i18n="ch10-form-h">self-assess form · 5 维度 + 5 反思</h3>
+        <form class="capstone-form" id="capstone-form" aria-label="capstone self-assessment">
+          <h4 data-i18n="ch10-rubric-h">rubric · 1-3 分 / 维(自评填完会算总分)</h4>
+          <div class="capstone-rubric"></div>
+          <h4 data-i18n="ch10-reflect-h">reflection · 5 个反思问题(可选填,但越填总结越扎实)</h4>
+          <div class="capstone-reflect"></div>
+          <button type="button" class="capstone-submit" id="capstone-submit" data-i18n="ch10-submit">提交自评</button>
+        </form>
+
+        <div class="capstone-feedback" id="capstone-feedback" hidden role="status" aria-live="polite">
+          <h4 data-i18n="ch10-fb-h">你的得分</h4>
+          <p class="score"></p>
+          <ul class="breakdown"></ul>
+          <p class="stamp"></p>
+        </div>
+
+        <div data-level-only="intermediate" class="pb-col pb-bad" style="border-left-color:var(--amb);margin:18px 0">
+          <div class="pb-tag" style="color:var(--amb)" data-i18n="ch10-cy-tag">check yourself · 中级</div>
+          <p style="margin:0;color:var(--ink-2);font-size:13.5px"><b style="color:var(--amb)" data-i18n="ch10-cy-lab">反思:</b><span data-i18n="ch10-cy-q">capstone 跑完后,5 章脊椎里你哪一章用得最少?为什么?那一章是不是其实可以再读一遍?</span></p>
+        </div>
+        <button class="mark-read-btn" data-mark-read="capstone">○ 标记已读</button>
+      </div>
     </div>
   </div>
 </section>
@@ -2926,9 +3593,11 @@ claude "create a pr for these changes"</pre></div>
     </div>
     <div class="tweakr-section">
       <div class="tweakr-label"><span>progress cards</span><b id="lbl-progress">show</b></div>
+      <!-- R9 V3b-3 · progress 三态: show / minimal / off (legacy 'hide' = 'off') -->
       <div class="tweakr-seg" data-key="progress">
         <button data-v="show">show</button>
-        <button data-v="hide">hide</button>
+        <button data-v="minimal">minimal</button>
+        <button data-v="off">off</button>
       </div>
     </div>
     <div class="tweakr-section">
@@ -2972,5 +3641,6 @@ claude "create a pr for these changes"</pre></div>
 <script src="data.js"></script>
 <script src="v2-terminal.js"></script>
 <script src="v2-extras.js"></script>
+<script src="quiz.js"></script>
 </body>
 </html>
