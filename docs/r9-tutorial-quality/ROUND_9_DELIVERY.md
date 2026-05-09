@@ -201,12 +201,12 @@ axe vs R9 入口(R8 文档说 a11y 97):critical 0 → 0 守住,serious 8 → 1(�
 
 - [x] 17 子维全分齐(60 → 70.5,Δ +10.5)
 - [x] 三档 persona 复测齐(beginner 74→78 / intermediate 54→74 / advanced 65.5→74)
-- [x] Lighthouse mobile + desktop 跑齐(`.team-reports/round-9/lighthouse-{desktop,mobile}.json`)
-- [x] axe-core CLI critical / serious 计数齐(0 / 1 / 3 / 0,`.team-reports/round-9/axe-final.json`)
+- [x] Lighthouse mobile + desktop 跑齐(`team-reports/lighthouse-{desktop,mobile}.json`)
+- [x] axe-core CLI critical / serious 计数齐(0 / 1 / 3 / 0,`team-reports/axe-final.json`)
 - [x] Phase 8 baseline 是否回退(Lighthouse 出口 vs R8 / R9 入口对比表 ✓)
 - [x] 5 大护城河项守住:L1.6 (3.5→4.5)+ L3.15 (4.0→4.5)+ L1.4 (4.0→4.5)+ L3.14 (4.0→4.5)+ L3.12 (4.0→4.5)
 - [⚠] **未达目标项诚实交付**:Desktop CLS 0.827(目标 < 0.1)+ mobile perf 35(目标 ≥ 50)+ axe serious 1(目标 0)→ 推 v1.1
-- [x] ROUND_9_DELIVERY.md 写完(本文件 ~9.5 KB)
+- [x] ./ROUND_9_DELIVERY.md 写完(本文件 ~9.5 KB)
 - [x] STATE.md 更新(append R9 phase entry · 不破坏 R7/R8)
 
 ---

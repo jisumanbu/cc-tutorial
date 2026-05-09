@@ -265,7 +265,7 @@ Lighthouse mobile 的 tap-targets 审计返回 `score: null`(模式异常),推�
 
 ---
 
-## 与 ISSUES.md 的映射
+## 与 ../../r1-r7-ralph-loop/ISSUES.md 的映射
 
 | ISSUE 已立 | 本审计验证 | 状态 |
 |---|---|---|

@@ -183,12 +183,12 @@ npx pa11y http://localhost:8765/site/v2-terminal.html
 ## 11. Reference
 
 - **Plan**: `/Users/jliu/.claude/plans/team-ui-ux-wild-fountain.md`(Round 9 plan)
-- **Final proposal**: `/Users/jliu/Projects/cc-tutorial/OPTIMIZATION_PROPOSAL_final.md`(45 项 / 85-94h)
-- **17-criteria matrix**: `/Users/jliu/Projects/cc-tutorial/17-criteria-matrix.md`
-- **Phase A benchmarks (4 reports)**: `.team-reports/round-9/benchmark-{anthropic,openai,thirdparty,interactive}.md`
-- **Phase B audits (3 lens) + persona (3 档)**: `.team-reports/round-9/{audit-pedagogy,audit-content,audit-ux}.md` + `persona-{beginner,intermediate,advanced}.md`
-- **Phase C v1 + critique-1 (双 critic)**: `OPTIMIZATION_PROPOSAL_v1.md` + `.team-reports/round-9/critique-1-{pedagogist,engineer}.md`
-- **Phase D v2 + critique-2 senior**: `OPTIMIZATION_PROPOSAL_v2.md` + `.team-reports/round-9/critique-2-senior.md`
+- **Final proposal**: `/Users/jliu/Projects/cc-tutorial/docs/r9-tutorial-quality/OPTIMIZATION_PROPOSAL_final.md`(45 项 / 85-94h)
+- **17-criteria matrix**: `/Users/jliu/Projects/cc-tutorial/docs/r9-tutorial-quality/17-criteria-matrix.md`
+- **Phase A benchmarks (4 reports)**: `../../r9-tutorial-quality/team-reports/benchmark-{anthropic,openai,thirdparty,interactive}.md`
+- **Phase B audits (3 lens) + persona (3 档)**: `../../r9-tutorial-quality/team-reports/{audit-pedagogy,audit-content,audit-ux}.md` + `persona-{beginner,intermediate,advanced}.md`
+- **Phase C v1 + critique-1 (双 critic)**: `../../r9-tutorial-quality/OPTIMIZATION_PROPOSAL_v1.md` + `../../r9-tutorial-quality/team-reports/critique-1-{pedagogist,engineer}.md`
+- **Phase D v2 + critique-2 senior**: `../../r9-tutorial-quality/OPTIMIZATION_PROPOSAL_v2.md` + `../../r9-tutorial-quality/team-reports/critique-2-senior.md`
 - **Memory**:
   - `feedback_browser_tools.md` — chrome-devtools-mcp / claude-in-chrome 并发限制
   - `feedback_team_checkpoints.md` — verifier 后 Phase 5 follow-up sweep

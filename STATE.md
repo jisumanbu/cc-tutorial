@@ -10,14 +10,14 @@
 
 ## next_action
 `round_9_done`
-<!-- Round 9 完成。14 fixer 落地 45 项 P0/P1/P2(~94h 双 A 真做)。详见 ROUND_9_DELIVERY.md。 -->
+<!-- Round 9 完成。14 fixer 落地 45 项 P0/P1/P2(~94h 双 A 真做)。详见 docs/r9-tutorial-quality/ROUND_9_DELIVERY.md。 -->
 <!-- Phase 8 R8 全部完成。6 Group 闭环 + verifier 终验 + team-lead Phase 5 跟进 3 关键缺口 → Lighthouse 终终评 a11y 97 / SEO 100 / CLS 0.0000 / BP 96。Perf 37 deferred 到 v1.1。 -->
 
 ## old_phase
 `terminated`(R7 终止于 2026-05-09 Iter 41)
 <!-- 可选值:phase_1_research | phase_2_design | phase_3_content | phase_4_syllabus | phase_5_scaffold | phase_5_tokens | phase_5_components | phase_5_settings | phase_5_content | phase_5_progress | phase_5_i18n | phase_6_e2e | phase_7_polish | fix_p0 | fix_p1 | terminated -->
 <!-- 注:stub 文件已由人工初始化创建,跳过 init 阶段直接进入 phase_1 -->
-<!-- Phase 1 完成于 Round 1,5 personas 调研合成已写入 REQUIREMENTS.md -->
+<!-- Phase 1 完成于 Round 1,5 personas 调研合成已写入 docs/r1-r7-ralph-loop/REQUIREMENTS.md -->
 
 ## blocked
 `false`
@@ -26,7 +26,7 @@
 ## blocking_reason
 
 ## meta_issues
-<!-- 这份 RALPH_LOOP.md 本身有 bug 时记在这里,不要自己改提示词 -->
+<!-- 这份 docs/r1-r7-ralph-loop/RALPH_LOOP.md 本身有 bug 时记在这里,不要自己改提示词 -->
 
 **ralph-loop 插件 hook 鲁棒性 bug**(2026-05-09 Iter 13 后观察):
 - Stop hook 内部用 `jq -rs` 解析 transcript 中最近 100 条 assistant message
@@ -43,7 +43,7 @@
 |---|---|---|
 | 0 init | done | stub 文件由人工创建 |
 | 1 research | done | Round 1 完成 · 5 personas · 7 共识 · 5 冲突 · 15 衍生设计决策 |
-| 2 design | done | DESIGN_ANALYSIS.md 完整:v1/v2/v3 token 对照、v2-extras.js 9 大子模块拆解、3 视觉变体最终定位(A 编辑感 / B 终端 / C 产品级文档) |
+| 2 design | done | docs/r1-r7-ralph-loop/DESIGN_ANALYSIS.md 完整:v1/v2/v3 token 对照、v2-extras.js 9 大子模块拆解、3 视觉变体最终定位(A 编辑感 / B 终端 / C 产品级文档) |
 | 3 content | done | 4 轮完成 · 总计 16 篇文档(10 CC + 6 Codex)+ llms.txt 全索引 + 6 参考网站 UX。9/9 主题双轨覆盖 + 双轨对比关键发现 + 6 条 Phase 5 综合设计决策 |
 | 4 syllabus | done | 81 cell 全填 · 9 主题 × 双轨 × 3 层 + 对比节点 + 9 全局决策 + Phase 5 传递清单 |
 | 5.1 scaffold | done | static HTML + vanilla JS · site/ 9 文件就位 · localhost:8765 跑通(128 关键元素命中)|
@@ -52,21 +52,21 @@
 | 5.4 settings | done | 3 项实装:Tweaks 6 项 localStorage 持久化 + 难度层 winbar 控件(用 <html data-level> + ~= CSS 选择器)+ lang 默认 navigator 推断+持久化。命名 cc.<key> namespace 统一 |
 | 5.5 content | done | 9 章主体内容全完成 · 5/5 persona killer 落地 · 54/81 cell(对比节点 cell 已隐含 vendor-only 段)|
 | 5.6 progress | done | localStorage 双 key 统一(term-done + cc.read.<id>)+ 章末 mark-read 按钮机制 + ch.01 实装验证 |
-| 5.7 i18n | done | scope 转 deferred · 5 polish issues 收纳到 ISSUES.md(P1×1 + P2×3 + P3×1)等待 Phase 6 验收定 P0 |
+| 5.7 i18n | done | scope 转 deferred · 5 polish issues 收纳到 docs/r1-r7-ralph-loop/ISSUES.md(P1×1 + P2×3 + P3×1)等待 Phase 6 验收定 P0 |
 | 6 e2e (round 1) | done | 7 路并发 spawn(5 personas + qa-tester + code-reviewer)· 评分均值 3.5/5 · 7 P0 / 10 P1 / 8 P2 灌入 ISSUES |
-| 7 polish | done | Round 4 三路 0 新 P0 ✅ · 连续 2 轮无新 P0 满足 · DONE.md 已写 · §4.7 全部 4 项达成 |
+| 7 polish | done | Round 4 三路 0 新 P0 ✅ · 连续 2 轮无新 P0 满足 · docs/r1-r7-ralph-loop/DONE.md 已写 · §4.7 全部 4 项达成 |
 | **8 UX optimization** | **done** | **Phase 8 R8 完成。team(8 agents)真并发测评 + 6 Group 闭环 + verifier 终验 + Phase 5 跟进 3 关键缺口。Lighthouse 终终评 a11y **97**(+6 / +21 recover)· BP 96 · SEO **100**(+20)· **CLS 0.0000**(-100% from 0.824)· Perf 37 deferred v1.1。20 known issues 修(P1 13/13 + P2 6/9 + P3 1/1)+ 3 NEW P0 全修 + 9 NEW P1 全修 + 12 NEW P2 修。Group E zip 15.5KB · Group F backend type-check pass · 9/9 mark-read · 17 reflection blocks · Cursor migration · #027 真 0-100 · #023 67 实例一次解 · NP0-1 ToS 前后端双层守 · NP0-2 CLS 爆降 · NP0-3 :focus-visible 全局** |
-| **9 教学法 lens 17 子维** | **done** | **Round 9 完成 · ~94h 双 A 真做 · 14 fixer 实施 45 项(P0×14 + P1×24 + P2×7)。R9 入口 60 → 出口 70.5(+10.5)。**5 护城河守住或加固**:L1.6 检索-反思 3.5→4.5(quiz 18 题 6 Eval/3 Anal/4 Und/5 Rem + rubric 双语 + localStorage)· L1.4 Bloom Create 4.0→4.5(capstone 五件套真做:task 5979 字 + repo zip 3 failing tests + rubric 5 维 15 分)· L1.3 ZPD 4.5 守 · L3.15 进度 4.0→4.5 · L3.14 互动 4.0→4.5 · L3.12 入口 4.0→4.5。**中级 persona +20 分单点 ROI**(zip + cost-calc 解锁中级 + reflection label 一致化)。**3 项诚实未达 → v1.1**:desktop CLS 0.81→0.83(font-display:optional 不充分,需 self-host 字体)· mobile perf 38→35(Google Fonts 仍 blocking)· axe serious 1(.toc-row .n contrast 4.42 vs 4.5)。axe critical 0 / serious 1 / moderate 3 / minor 0。详见 `ROUND_9_DELIVERY.md`** |
+| **9 教学法 lens 17 子维** | **done** | **Round 9 完成 · ~94h 双 A 真做 · 14 fixer 实施 45 项(P0×14 + P1×24 + P2×7)。R9 入口 60 → 出口 70.5(+10.5)。**5 护城河守住或加固**:L1.6 检索-反思 3.5→4.5(quiz 18 题 6 Eval/3 Anal/4 Und/5 Rem + rubric 双语 + localStorage)· L1.4 Bloom Create 4.0→4.5(capstone 五件套真做:task 5979 字 + repo zip 3 failing tests + rubric 5 维 15 分)· L1.3 ZPD 4.5 守 · L3.15 进度 4.0→4.5 · L3.14 互动 4.0→4.5 · L3.12 入口 4.0→4.5。**中级 persona +20 分单点 ROI**(zip + cost-calc 解锁中级 + reflection label 一致化)。**3 项诚实未达 → v1.1**:desktop CLS 0.81→0.83(font-display:optional 不充分,需 self-host 字体)· mobile perf 38→35(Google Fonts 仍 blocking)· axe serious 1(.toc-row .n contrast 4.42 vs 4.5)。axe critical 0 / serious 1 / moderate 3 / minor 0。详见 `docs/r9-tutorial-quality/ROUND_9_DELIVERY.md`** |
 
 ## last_iteration_summary
 <!-- 上一轮迭代做了什么,1-2 句话。Ralph 启动时这行让你快速回到上下文。 -->
-**Round 9 教学法 lens 17 子维(2026-05-09 · phase E 终验)**:R9 入口 60 → 出口 **70.5**(+10.5),持平 Scrimba 第一梯队。**14 fixer 实施 45 项**(P0×14 + P1×24 + P2×7,~94h 双 A 真做)。**5 护城河守住或加固**:L1.6 检索-反思 3.5→4.5(quiz 18 题 / 9 章 × 2,Bloom 6 Evaluate + 3 Analyze + 4 Understand + 5 Remember,rubric 双语 + localStorage `cc.quiz.<id>.score`)· L1.4 Bloom Create 4.0→4.5(capstone 五件套真做:task.md 5979 字 + capstone-repo.zip 3 failing tests → 4 pass + rubric 5 维 15 分 + 反思 + form)· L1.3 ZPD 4.5 守(47 处 ZPD-MAP 集中文档 + 2 错锁修)· L3.15 4.0→4.5(B2 hero progress 卡 + B4 cross-tab `storage` event + V3 ritual 三态)· L3.14 4.0→4.5(B5 命令扩 + B6 quiz + E1 capstone + B9 self-check + B10 try-cmd × 16)· L3.12 4.0→4.5(A12 hero-pills + A.S2 beginner web 1.5x scale)。**中级 persona +20 分**(zip + cost-calc 解锁中级 + reflection label 一致化是单点最大 ROI)。**3 项诚实未达 → v1.1**:desktop CLS 0.81→0.83(font-display:optional 不充分,需 self-host 字体)· mobile perf 38→35(Google Fonts 仍 blocking)· axe serious 1(.toc-row .n contrast 4.42 vs 4.5)。axe critical **0** / serious **1** / moderate **3** / minor **0**。Lighthouse desktop a11y 92→95 ✓ / SEO 100 / BP 96。**Round 9 持平 Scrimba 第一梯队**(70 标杆),三档 persona 均 64.5→74.7(+10.2)。详见 `ROUND_9_DELIVERY.md`。
+**Round 9 教学法 lens 17 子维(2026-05-09 · phase E 终验)**:R9 入口 60 → 出口 **70.5**(+10.5),持平 Scrimba 第一梯队。**14 fixer 实施 45 项**(P0×14 + P1×24 + P2×7,~94h 双 A 真做)。**5 护城河守住或加固**:L1.6 检索-反思 3.5→4.5(quiz 18 题 / 9 章 × 2,Bloom 6 Evaluate + 3 Analyze + 4 Understand + 5 Remember,rubric 双语 + localStorage `cc.quiz.<id>.score`)· L1.4 Bloom Create 4.0→4.5(capstone 五件套真做:task.md 5979 字 + capstone-repo.zip 3 failing tests → 4 pass + rubric 5 维 15 分 + 反思 + form)· L1.3 ZPD 4.5 守(47 处 ZPD-MAP 集中文档 + 2 错锁修)· L3.15 4.0→4.5(B2 hero progress 卡 + B4 cross-tab `storage` event + V3 ritual 三态)· L3.14 4.0→4.5(B5 命令扩 + B6 quiz + E1 capstone + B9 self-check + B10 try-cmd × 16)· L3.12 4.0→4.5(A12 hero-pills + A.S2 beginner web 1.5x scale)。**中级 persona +20 分**(zip + cost-calc 解锁中级 + reflection label 一致化是单点最大 ROI)。**3 项诚实未达 → v1.1**:desktop CLS 0.81→0.83(font-display:optional 不充分,需 self-host 字体)· mobile perf 38→35(Google Fonts 仍 blocking)· axe serious 1(.toc-row .n contrast 4.42 vs 4.5)。axe critical **0** / serious **1** / moderate **3** / minor **0**。Lighthouse desktop a11y 92→95 ✓ / SEO 100 / BP 96。**Round 9 持平 Scrimba 第一梯队**(70 标杆),三档 persona 均 64.5→74.7(+10.2)。详见 `docs/r9-tutorial-quality/ROUND_9_DELIVERY.md`。
 
 **Phase 8 R8 (2026-05-09 上半 · ux-optimization-round)**:8 agent 真并发测评(claude-in-chrome 在 ext 冲突下,4 personas fallback 到 source-code 静态审计 + lin-beginner 灵活转 chrome-devtools-mcp)+ 6 Group 闭环修复:**Group A** HTML markup(8 章 mark-read / Cursor migration 4 行映射 / 17 reflection blocks / footer 真外链 / 6 fact errors / aria-labels / heading order via role+aria-level / sr-only h3 桥)**Group B** JS(cmpr3 真 0-100 / iPad PointerEvents / 假终端 history append+100 cap / paint(keepFocus) / 5 segmented controls aria-pressed×31 / PB4 verb 白名单扩展 / fetch hooks for backend with 1.5s timeout fallback / rail href + history.pushState / setInterval polling 删 / chapterItems SSOT)**Group C** STR +26 keys / -2 dead / 28 data-i18n / 密度精简 2 处 **Group D** CSS(ink-3 #9aa691 dark + #6b6552 light / 全局 :focus-visible 12 行 / sr-only utility / mono CJK fallback / mono accent link underline / sechead 18→20 / 3 mobile @media / CLS hero/onbd min-height 防御)**Group E** cc-team-baseline.zip 15.5KB(11+2 entries · README + CLAUDE.md template + settings.json hooks + .mcp.json + 3 hooks/.sh + 3 prompts/.md)+ cheatsheet.md 5.6KB **Group F** 2 Vercel Functions(api/calc-cost.ts perSeat 强制约束根治 NP0-1 ToS / api/grade-prompt.ts Claude Sonnet 4.6 + cache_control + fallback 3 paths)+ vercel.ts 替换 vercel.json + tsconfig + package.json。终验完成。
 
 ## terminated
 `true`
-<!-- Phase 8 R8 → all green。终交付:UX_OPTIMIZATION_ROUND.md(根目录)。-->
+<!-- Phase 8 R8 → all green。终交付:docs/r8-ux-optimization/UX_OPTIMIZATION_ROUND.md(根目录)。-->
 <!-- 2 个 deferred 到 v1.1:NP1-7 Google Fonts blocking(self-host)+ Perf TBT 11 模块串行 init(defer + requestIdleCallback)。-->
 <!-- 1 个 deferred:i18n 完整翻译剩 ~16 keys + ~150 hard-coded 中文。-->
 <!-- 1 个 deferred:Error Museum 真截图(text-demo OK)。-->

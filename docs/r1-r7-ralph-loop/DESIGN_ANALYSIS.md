@@ -23,8 +23,8 @@
 
 **含义**:Phase 5 不是 "from scratch",而是 **adapt + extend + repackage**:
 - 保留 v2 Terminal 的视觉 DNA、token、交互机制、i18n 架构
-- **更新内容**:9 章按 SYLLABUS.md 重写,目前 v2 里的内容是 Claude Design 的占位级写作
-- **加 SDET / 成本计算器 / Error Museum 等 REQUIREMENTS.md 衍生需求里的新组件**
+- **更新内容**:9 章按 ./SYLLABUS.md 重写,目前 v2 里的内容是 Claude Design 的占位级写作
+- **加 SDET / 成本计算器 / Error Museum 等 ./REQUIREMENTS.md 衍生需求里的新组件**
 - 选合适技术栈实现(static HTML+vanilla JS 风险最低,与原型最接近)
 
 ---
@@ -276,7 +276,7 @@ window.TUTORIAL_DATA = {
 - ✅ TOC + localStorage 已读
 - ✅ ASCII 装饰
 
-### REQUIREMENTS.md 要求但 v2 没有,需要我们加
+### ./REQUIREMENTS.md 要求但 v2 没有,需要我们加
 
 | 需求 | 来源 | 落点 |
 |---|---|---|

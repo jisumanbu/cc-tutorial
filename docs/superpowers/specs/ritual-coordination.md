@@ -142,7 +142,7 @@
 | **V3b-2** | mobile 折叠 + 色阶 CSS(进 `<style>` 块) | 1.5h | 可与 V3b-1 并行;由 fixer-A-style 收尾 |
 | **V3b-3** | tweaks `progress` 三态切换(applyTweaks + segmented UI) | 1.5h | 不依赖 V3b-1(可单独实施) |
 
-**总**: 5h(V3a 文档 1h + V3b 实施 5h = R9 V Group V3 协议总 6h,与 OPTIMIZATION_PROPOSAL_final.md S2.5 重估一致)。
+**总**: 5h(V3a 文档 1h + V3b 实施 5h = R9 V Group V3 协议总 6h,与 ../../r9-tutorial-quality/OPTIMIZATION_PROPOSAL_final.md S2.5 重估一致)。
 
 ---
 
@@ -184,9 +184,9 @@
 
 ## 10. 引用
 
-- `/Users/jliu/Projects/cc-tutorial/OPTIMIZATION_PROPOSAL_final.md` § "章末 Ritual 协调表 + Ritual Budget"
-- `/Users/jliu/Projects/cc-tutorial/.team-reports/round-9/critique-1-pedagogist.md` § 盲点 5
-- `/Users/jliu/Projects/cc-tutorial/.team-reports/round-9/critique-2-senior.md` Risk 1
+- `/Users/jliu/Projects/cc-tutorial/docs/r9-tutorial-quality/OPTIMIZATION_PROPOSAL_final.md` § "章末 Ritual 协调表 + Ritual Budget"
+- `/Users/jliu/Projects/cc-tutorial/docs/r9-tutorial-quality/team-reports/critique-1-pedagogist.md` § 盲点 5
+- `/Users/jliu/Projects/cc-tutorial/docs/r9-tutorial-quality/team-reports/critique-2-senior.md` Risk 1
 - `/Users/jliu/Projects/cc-tutorial/site/v2-extras.js` line 19-67 (applyTweaks)
 - `/Users/jliu/Projects/cc-tutorial/site/v2-terminal.html` line 213-216 (现有 `data-progress` CSS)
 - `/Users/jliu/Projects/cc-tutorial/site/v2-terminal.html` line 2929-2932 (现有 progress segmented control)

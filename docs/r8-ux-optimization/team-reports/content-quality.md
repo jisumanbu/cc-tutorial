@@ -3,7 +3,7 @@
 **评测人**: content-quality reviewer
 **日期**: 2026-05-09
 **对象**: `site/v2-terminal.html` (2709 行)、`site/v2-terminal.js` (371 行)
-**对照**: SYLLABUS.md 双轨 9 章 × 3 难度矩阵、ISSUES.md #001/#009 i18n 缺漏
+**对照**: ../../r1-r7-ralph-loop/SYLLABUS.md 双轨 9 章 × 3 难度矩阵、../../r1-r7-ralph-loop/ISSUES.md #001/#009 i18n 缺漏
 
 ---
 
@@ -160,7 +160,7 @@
 **问题**:1 个 `<div data-level-only="advanced">` 内塞 3 个 H3 + 2 个 vendor swap + 1 个 onboarding pack 框,**单屏 80+ 行,认知负荷峰值**。林姐 killer 但读起来像 wiki dump.  
 **建议**:
 - 把 H3 "AI 自查 prompt 模板"(1789)迁到独立可下载 .md 资产链接,page 内只放摘要 + "→ 下载完整 prompt"
-- 1801 行严重度标注 P0/P1/P2 与 ISSUES.md 优先级定义混淆(那边用 P0/P1/P2 是 issue 级,这里指 vanity test 严重度)— 改用"严重 / 中 / 改进"避免双 vocabulary
+- 1801 行严重度标注 P0/P1/P2 与 ../../r1-r7-ralph-loop/ISSUES.md 优先级定义混淆(那边用 P0/P1/P2 是 issue 级,这里指 vanity test 严重度)— 改用"严重 / 中 / 改进"避免双 vocabulary
 - 1818-1825 SKILL.md frontmatter 用 `<details>` 折叠,默认收起
 
 ### ch.06 进阶层 / 1965-1994

@@ -1,6 +1,6 @@
 # Critique 1 · Engineer
 
-**审议对象**: OPTIMIZATION_PROPOSAL_v1.md
+**审议对象**: ../OPTIMIZATION_PROPOSAL_v1.md
 **critic**: 工程 lens 反方(staff 工程师 / tech-lead 视角)
 **时间**: 2026-05-09
 **判定**: v1 不通过——存在 1 个致命并发设计错误 + 多处工作量低估 + 1 处事实漏改 + a11y/i18n 副作用未评估。**11 个 substantive issues** 见下。
@@ -186,10 +186,10 @@ v1 Day 2-3 部署后 verifier 跑 lighthouse,Group B 5 项并发 + Group D 4 项
 
 ### Issue E1.11 · v1 P0/P1 优先级与护城河逻辑矛盾
 **位置**: v1 优先级树 — B6 quiz 划 P1
-**问题**: 17-criteria-matrix.md 第 19 行写 "**L1.6 检索+反思闭环 +1.5 行业领跑** **P0** (加 quiz 推到 4.5,守住护城河)"——matrix 自己定 P0,但 v1 行 65 把 B6 quiz 划到 P1。**护城河维持 ROI > 短板修补 ROI**(护城河丢了重建难,短板差几分不影响"行业标杆"宣称)。v1 优先级与 matrix 反向。
+**问题**: ../17-criteria-matrix.md 第 19 行写 "**L1.6 检索+反思闭环 +1.5 行业领跑** **P0** (加 quiz 推到 4.5,守住护城河)"——matrix 自己定 P0,但 v1 行 65 把 B6 quiz 划到 P1。**护城河维持 ROI > 短板修补 ROI**(护城河丢了重建难,短板差几分不影响"行业标杆"宣称)。v1 优先级与 matrix 反向。
 **证据**:
-- 17-criteria-matrix.md:19 "L1.6 ... **P0** (加 quiz 推到 4.5,守住护城河)"
-- 17-criteria-matrix.md:131 P1 段开头 "Bloom Create + Quiz" — matrix 内部已经矛盾(行 19 标 P0,行 131 又落到 P1)
+- ../17-criteria-matrix.md:19 "L1.6 ... **P0** (加 quiz 推到 4.5,守住护城河)"
+- ../17-criteria-matrix.md:131 P1 段开头 "Bloom Create + Quiz" — matrix 内部已经矛盾(行 19 标 P0,行 131 又落到 P1)
 - v1 行 65 "B6 ... 8h, **P1**"
 - Phase 8 R8 经验:护城河项(L1.6 / L3.15)是 cc-tutorial 区别于 Anthropic / DLAI 的核心竞争力
 **严重度**: **P0**(优先级编排错误)
@@ -227,7 +227,7 @@ v1 Day 2-3 部署后 verifier 跑 lighthouse,Group B 5 项并发 + Group D 4 项
 | **真实总工时** | **50** | **72-84** | |
 
 ### 4. Phase 8 R8 baseline 不回归如何 enforce?
-v1 第 142 行"立即 lighthouse 跑确认 a11y ≥95 / SEO ≥95 / CLS desktop < 0.1"——**但 baseline 数字是 R8 文档的 a11y 97 / mobile a11y 88, R9 实测 desktop a11y 92(-5)+ desktop CLS 0.81(R8 标 0)+ mobile perf 38(-7)** (17-criteria-matrix.md:73-80)。v1 的 gate 阈值用了"R8 文档"还是"R9 实测"?如果用"R8 文档"会失败,如果用"R9 实测"等于把退步合法化。
+v1 第 142 行"立即 lighthouse 跑确认 a11y ≥95 / SEO ≥95 / CLS desktop < 0.1"——**但 baseline 数字是 R8 文档的 a11y 97 / mobile a11y 88, R9 实测 desktop a11y 92(-5)+ desktop CLS 0.81(R8 标 0)+ mobile perf 38(-7)** (../17-criteria-matrix.md:73-80)。v1 的 gate 阈值用了"R8 文档"还是"R9 实测"?如果用"R8 文档"会失败,如果用"R9 实测"等于把退步合法化。
 
 **建议**:v1 加表格 "Phase E 入口 / 出口 baseline":
 | 指标 | 入口实测(R9 起点) | 出口目标 | 来源 |

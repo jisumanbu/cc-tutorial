@@ -189,7 +189,7 @@ cd /Users/jliu/Projects/cc-tutorial && vercel deploy
   - `types/vercel-config.d.ts` 833B
   - `site/assets/cc-team-baseline.zip` 15546B
   - `site/assets/cheatsheet.md` 5647B
-  - `.team-reports/×8`(synthesis + 7 personas)
+  - `team-reports/×8`(synthesis + 7 personas)
 
 **npx tsc --noEmit**: exit 0,无 type error。
 

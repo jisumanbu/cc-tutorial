@@ -117,4 +117,4 @@ vercel --prod   # 一行重新发布
 
 ## 已知 Issues(发布后)
 
-参考 ISSUES.md 中的 known issues —— 24 条 P1/P2/P3 不阻塞发布,Phase 7 polish 时按优先级修。
+参考 docs/r1-r7-ralph-loop/ISSUES.md 中的 known issues —— 24 条 P1/P2/P3 不阻塞发布,Phase 7 polish 时按优先级修。

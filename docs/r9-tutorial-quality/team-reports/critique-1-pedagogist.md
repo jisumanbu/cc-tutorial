@@ -1,6 +1,6 @@
 # Critique 1 · Pedagogist
 
-**审议对象**: OPTIMIZATION_PROPOSAL_v1.md (40 项 actionable / 50 工时)
+**审议对象**: ../OPTIMIZATION_PROPOSAL_v1.md (40 项 actionable / 50 工时)
 **critic**: 教学法 lens 反方(Bloom / Diataxis / ZPD / 认知负荷 / 反例 / capstone / 反思)
 **时间**: 2026-05-09
 **aim**: 撕开 v1 教学法层伪装,挑出 ≥ 5 个 substantive issue,evidence-based,**不允许 rubber-stamp**

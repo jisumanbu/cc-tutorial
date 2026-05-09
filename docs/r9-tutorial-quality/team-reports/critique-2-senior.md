@@ -1,6 +1,6 @@
 # Critique 2 · Senior Reviewer (Final)
 
-**审议对象**: `OPTIMIZATION_PROPOSAL_v2.md` (45 项 / 75h)
+**审议对象**: `../OPTIMIZATION_PROPOSAL_v2.md` (45 项 / 75h)
 **reviewer**: Senior 综合 lens(Staff++ 工程 + 教学法 + 商业 ROI + 用户决策)
 **时间**: 2026-05-09
 **前序**: critique-1-pedagogist (8 issues) + critique-1-engineer (11 issues)
@@ -95,11 +95,11 @@ v2 第 172 行 "**五件套设计**:任务 (1.5h, scope 收窄到 4-5 章脊椎)
 - critique-pedagogist 行 50 "v1 自己 critique 第 6 条已点'选什么开源 repo / 半成品形态' — 但没体现在工作量估算里"
 - critique-pedagogist 行 58 已警告 "本轮只占位"
 - benchmark-interactive 行 38 + 70 显示 DLAI/Scrimba capstone 是多课时累积,不是 1 天工程
-- Phase 8 R8 Group E cc-team-baseline.zip 单个 zip 实际 ~5h(STATE.md 行 56 + DONE.md 引证),capstone repo zip 复杂度 ≥ team-baseline.zip
+- Phase 8 R8 Group E cc-team-baseline.zip 单个 zip 实际 ~5h(../../../STATE.md 行 56 + ../../r1-r7-ralph-loop/DONE.md 引证),capstone repo zip 复杂度 ≥ team-baseline.zip
 
 **v1/critique-1 是否已点过**: critique-pedagogist Issue P1.2 已警告 8h 是底线;v2 抄了 8h 但**没加诚实 disclaimer**,反而 v2 第 67 行 ExecSum 把 L1.4 capstone 当主要 ROI 项。
 
-**严重度**: **P0**(护城河 L1.4 的核心交付。如果 8h 做出来是 placeholder,出口分数 4.5 是数字游戏,user 会从 ROUND_9_DELIVERY.md 读到 4.5 → 实际试用感觉是"task description + paper rubric" → 信任崩)
+**严重度**: **P0**(护城河 L1.4 的核心交付。如果 8h 做出来是 placeholder,出口分数 4.5 是数字游戏,user 会从 ../ROUND_9_DELIVERY.md 读到 4.5 → 实际试用感觉是"task description + paper rubric" → 信任崩)
 
 **ready-to-implement 影响**: **阻断**。要么 v3 把 E1 工时改 13-15h,要么诚实标注 "L1.4 placeholder, 完整 capstone 留 v1.1, 出口分 4.0(占位)而非 4.5"。
 
@@ -341,7 +341,7 @@ v2 baseline 表 L1.4 ≥ 4.5 / L1.6 ≥ 4.5 是数字承诺。如果 capstone �
 
 ### Risk 5 · Phase 8 R8 / R9 / Round 9 三轮叠加 = ~135h 总投入,边际 ROI 递减
 
-R8 已 50h(STATE.md) + R9 v2 75h = 累计 125h。出口总分预估 60 → 70(标杆均 57)。**单轮 25h vs 单轮 50h 性价比**:R8 单轮 50h 修 24+12=36 issues / 子维 -3 提升 +2 / 是 1.0 ROI。R9 单轮 75h 修 45 项 / 子维 -? 提升 +10 / **每 7.5h 提 1 子维**,vs R8 每 5h 提 1 子维 = ROI 下降 33%。建议 v3 显式标注这个 vs R8 ROI 比较,让 user 知道边际效益。
+R8 已 50h(../../../STATE.md) + R9 v2 75h = 累计 125h。出口总分预估 60 → 70(标杆均 57)。**单轮 25h vs 单轮 50h 性价比**:R8 单轮 50h 修 24+12=36 issues / 子维 -3 提升 +2 / 是 1.0 ROI。R9 单轮 75h 修 45 项 / 子维 -? 提升 +10 / **每 7.5h 提 1 子维**,vs R8 每 5h 提 1 子维 = ROI 下降 33%。建议 v3 显式标注这个 vs R8 ROI 比较,让 user 知道边际效益。
 
 ---
 
@@ -369,9 +369,9 @@ v2 第 252 行 "B6a 题目撰写(8h, 单独 task,可批量)"。**8h 单 task 是
 
 修法: B6a 拆 9 章 = 9 个 sub-task,题目 rubric 先 1h 全局定义,然后 9 章 × 0.8h = 7.2h(可 spawn 3 fixer 各做 3 章,3 × 2.4h = 2.4h 真并发)。但题目质量审 1 个 review pass 还要 ~2h。**真做并发 B6a = 4-5h 而非 8h**,但需要 v3 重新设计 task 拆分。
 
-### 新问题 5 · D 合并进 A 后 STATE.md / DONE.md / docs/superpowers/specs spec 的 Group 结构不一致
+### 新问题 5 · D 合并进 A 后 ../../../STATE.md / ../../r1-r7-ralph-loop/DONE.md / docs/superpowers/specs spec 的 Group 结构不一致
 
-v2 改 Group 结构 6 → 5 + V,但 STATE.md (行 56) Phase 8 R8 写的是 "Group A/B/C/D/E/F",docs/superpowers/specs spec 引用 v2 Group 结构后 spec ↔ STATE 历史不一致。spec 必须解释 "v2 Group 结构 = R9 改的,vs R8 6-Group"。
+v2 改 Group 结构 6 → 5 + V,但 ../../../STATE.md (行 56) Phase 8 R8 写的是 "Group A/B/C/D/E/F",docs/superpowers/specs spec 引用 v2 Group 结构后 spec ↔ STATE 历史不一致。spec 必须解释 "v2 Group 结构 = R9 改的,vs R8 6-Group"。
 
 修法: spec 加 changelog 字段说明 Group 结构演变。
 

@@ -1,7 +1,7 @@
 # Optimization Proposal v1 · cc-tutorial Round 9
 
 **生成时间**: 2026-05-09 (Phase C team-lead synthesis)
-**输入**: 17-criteria-matrix.md + 4 Phase A benchmark + 6 Phase B audit/persona reports
+**输入**: ./17-criteria-matrix.md + 4 Phase A benchmark + 6 Phase B audit/persona reports
 **版本**: v1(待 Critique 1 双 critic 审,然后产 v2)
 
 ---
@@ -141,7 +141,7 @@ Day 3-4 收尾 (P2 stretch,~10 工时,如果时间允许):
 **关键 verification gate**:
 - 每完成 Group P0 立即 `npx lighthouse@12` 跑 mobile + desktop 确认 Phase 8 baseline 不回退(a11y ≥95 / SEO ≥95 / CLS desktop 应在本轮 D3 修复后 < 0.1)
 - 每 Group 完成 spawn 1 verifier(轻量级)做 smoke test,撞回归立即 Phase 5 last-mile fix(memory feedback_team_checkpoints.md)
-- 全部完成后 spawn `verifier-final` 17 子维 + 3 难度档 e2e 复测,产 `ROUND_9_DELIVERY.md`
+- 全部完成后 spawn `verifier-final` 17 子维 + 3 难度档 e2e 复测,产 `./ROUND_9_DELIVERY.md`
 
 ---
 
@@ -191,7 +191,7 @@ Day 3-4 收尾 (P2 stretch,~10 工时,如果时间允许):
 | Group 数 | 6(A markup / B JS / C i18n / D CSS / E zip / F backend) | 6(同) |
 | 实施工作量 | ~50h(20 known + 12 NEW = 32 项) | ~50h(40 项) |
 | Verification | lighthouse 复测 + Phase 5 last-mile fix | lighthouse 复测 + 17 子维矩阵 + 3 难度档 e2e |
-| Deliverable | `UX_OPTIMIZATION_ROUND.md` | `ROUND_9_DELIVERY.md` + `docs/superpowers/specs/2026-05-09-tutorial-quality-design.md` spec |
+| Deliverable | `../r8-ux-optimization/UX_OPTIMIZATION_ROUND.md` | `./ROUND_9_DELIVERY.md` + `docs/superpowers/specs/2026-05-09-tutorial-quality-design.md` spec |
 | 改动量 | mid:HTML +171 行 / JS +~150 行 / CSS +50 行 / 资产 + zip + cheatsheet | mid-large:i18n 大补丁 + quiz 引擎 + capstone + 反例库 + Tips × 27 + breadcrumb + free mode |
 
 **核心区别**:R8 修硬指标(Lighthouse 数字),Round 9 补软指标(教学法 lens + 学习者旅程)。两轮叠加后 cc-tutorial 应可声称行业标杆水平的"实操教程 + 互动 + 反思 + 可量化体验质量"。

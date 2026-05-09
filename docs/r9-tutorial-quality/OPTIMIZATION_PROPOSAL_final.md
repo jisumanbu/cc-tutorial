@@ -313,13 +313,13 @@ Day 4 (~10-15h, P2 stretch + verifier-final):
     B9 + B10 + F1(~2.5h)
   Track 2 (verifier-final):
     spawn verifier 用 lighthouse@12 CLI + axe-core CLI + pa11y CLI 跑 17 子维 + 3 难度档 e2e 复测(~3h)
-    产 ROUND_9_DELIVERY.md(1h)
+    产 ./ROUND_9_DELIVERY.md(1h)
   
   Day 4 完成 gate:
   - 17 子维矩阵 R9 出口分数齐全 + 每维 ≥ 入口
   - 5 大护城河项分数 ≥ 入口(L1.6 / L3.15 / L1.4 / L3.14 / L3.12)
   - 三难度档 e2e 复测都 ≥ 入口分数
-  - ROUND_9_DELIVERY.md 写完含每改的 before/after diff 摘要
+  - ./ROUND_9_DELIVERY.md 写完含每改的 before/after diff 摘要
 ```
 
 总:

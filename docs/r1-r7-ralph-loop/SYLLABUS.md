@@ -3,7 +3,7 @@
 **Phase 4 产出**:9 主题 × 双轨 × 3 难度层 = **54 cell 矩阵** · 2026-05-09
 
 > 本大纲是 Phase 5 实现的蓝图。每个 cell 含"学什么 + 用什么交互形式"。
-> 所有决定基于 REQUIREMENTS.md 15 条衍生设计决策 + DESIGN_ANALYSIS.md 3 视觉变体 + CONTENT_INVENTORY.md 双轨对比关键发现。
+> 所有决定基于 ./REQUIREMENTS.md 15 条衍生设计决策 + ./DESIGN_ANALYSIS.md 3 视觉变体 + ./CONTENT_INVENTORY.md 双轨对比关键发现。
 
 ---
 

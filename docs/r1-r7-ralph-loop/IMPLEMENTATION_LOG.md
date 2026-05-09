@@ -46,7 +46,7 @@
 - v1/v2/v3 共享 `data.js`,这是 SYLLABUS §3 "双轨呈现:同一页"决策的实现基础——内容只写一次
 
 **下一步衔接(5.2 Design Tokens)**:
-- DESIGN_ANALYSIS.md 已经把 v1/v2/v3 token 抽出来对照过
+- ./DESIGN_ANALYSIS.md 已经把 v1/v2/v3 token 抽出来对照过
 - 5.2 要做的:**确认 token 在 3 个 vibe 之间真的可切换**(目前是 3 个独立 HTML,每个有自己的 `:root`)。可能需要抽出 `design-tokens.css` 共享文件
 - 但这个工作量小,且 SYLLABUS 决策是"用 `?vibe=` 切 HTML 而非动态切 token",所以可能根本不需要做共享 css,直接在 5.2 阶段补一个跨 vibe 切换器(顶 winbar 加个按钮)即可
 
@@ -671,7 +671,7 @@
 
 ### 5.7 i18n + polish ✅(Iter 33 · 2026-05-09 · scope 转 deferred)
 
-**做了什么**:**Phase 5.7 不实装代码改动,改为收纳所有 polish todo 进 ISSUES.md,关闭 Phase 5 进 Phase 6 E2E**。
+**做了什么**:**Phase 5.7 不实装代码改动,改为收纳所有 polish todo 进 ./ISSUES.md,关闭 Phase 5 进 Phase 6 E2E**。
 
 **理由**(scope 调整):
 - 原 5.7 含 3 个独立 commit-sized 工作:i18n 英文翻译 / 8 章末按钮批量加 / anchor 统一
@@ -679,14 +679,14 @@
 - 这 3 项都不是 P0,不阻断主路径(中文用户能完整阅读 + mark-read 机制 ch.01 验证 OK + anchor 跳大致到位)
 - **更高效路径**:让 Phase 6 E2E persona 验收来定哪些是 P0/P1 → Phase 7 polish 时按优先级修
 
-**ISSUES.md 收纳 5 个 P1-P3 issues**(Iter 33 写):
+**./ISSUES.md 收纳 5 个 P1-P3 issues**(Iter 33 写):
 - #001 · [P2] · i18n 英文 STR 缺漏(5.5 内容追加未加 data-i18n)
 - #002 · [P1] · 章末 mark-read 按钮 8 章缺(机制就绪,纯 markup 8 处 Edit)
 - #003 · [P2] · 章节 anchor 不统一(SYLLABUS 9 章 ≠ 原型 9 章导致)
 - #004 · [P2] · ch-cmds 占了 § 06 编号但内容是 ch.02 子节
 - #005 · [P3] · onboarding 没有"先安装"入口指向 ch.01
 
-**Phase 5 关闭判定**:7/7 子阶段实装代码完成,polish 转 ISSUES.md 等待 Phase 6 反馈 → Phase 7 处理。
+**Phase 5 关闭判定**:7/7 子阶段实装代码完成,polish 转 ./ISSUES.md 等待 Phase 6 反馈 → Phase 7 处理。
 
 ---
 
@@ -698,7 +698,7 @@
 **5.4 Settings** ✅ Tweaks 6 项 localStorage 持久化 + 难度层 segmented control + lang navigator 默认推断 + 命名空间 cc.* 统一
 **5.5 Content** ✅ 9 章主体内容全完成,5/5 persona killer 落地(54/81 cell + 双轨/3 难度层完整覆盖)
 **5.6 Progress** ✅ 双 key localStorage 统一(cc.read.<id> + term-done)+ 章末 mark-read 按钮机制 + ch.01 实装
-**5.7 i18n + polish** ✅(scope 转 deferred · 5 issues 收纳到 ISSUES.md)
+**5.7 i18n + polish** ✅(scope 转 deferred · 5 issues 收纳到 ./ISSUES.md)
 
 **v2-terminal.html**:1490 行 → **2688 行**(+1198 行内容,完整实装 9 章 × 3 难度层 × 双轨)
 **v2-extras.js**:726 行 → 1000+ 行(+5 个 init 函数 + 多树注册表 + 计算器 + 4 元素 + 6-surface)

@@ -242,7 +242,7 @@
 
 ## 研究过程
 
-1. ls 站点目录 + .team-reports/round-9 列表(确认 Phase A 4 个 benchmark 已就位)
+1. ls 站点目录 + ./ 列表(确认 Phase A 4 个 benchmark 已就位)
 2. Grep `data-level-only|intermediate|beginner|advanced` 摸清显隐架构(166-170 CSS rules 是关键)
 3. Grep `cc-team-baseline|reflection|反思` 定位 zip 单一引用 + 反思块全分布
 4. Read ch.04 (1639-1787) 中级段 + check yourself

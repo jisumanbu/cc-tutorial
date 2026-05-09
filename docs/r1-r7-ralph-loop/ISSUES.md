@@ -132,7 +132,7 @@
 
 ### #024 · [P2] · 计算器 team=1 文案 三元 bug + a11y dt-opt 无 aria-pressed + cmpr3 触摸无 preventDefault + Tweaks 持久化优先级反转 + i18n 启动空字符串 fallback 断 + hero live-typing 无 visibilitychange + 多 tab storage 不监听 + onboarding 没指 install
 **来源**:林姐 + QA + reviewer 多人多条
-**现状**:见 E2E_FEEDBACK.md
+**现状**:见 ./E2E_FEEDBACK.md
 **修复**:批量小 fix 一轮处理
 
 ---

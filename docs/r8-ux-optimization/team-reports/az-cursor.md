@@ -46,7 +46,7 @@ pct2 = Math.max(4,  Math.min(100, pct2)); // line 603 ← 残留 4 下限
 
 - HTML 引用 **106 个** `data-i18n` key
 - JS STR 字典实有 **64 个** 中英对照(剩 12 个 key 单语言或注释行)
-- **缺口:42 个 key**(ISSUES.md #009 之前估"~30",**实际更糟**)
+- **缺口:42 个 key**(../../r1-r7-ralph-loop/ISSUES.md #009 之前估"~30",**实际更糟**)
 
 **EN 模式时仍中文的具体段落 + STR key 候选**(15 例,优先级降序):
 
@@ -133,7 +133,7 @@ if/else dispatch 已保证两手柄不会交叉(line 591-600),最终 clamp 不�
 |---|---|---|
 | **#013** Cursor migration guide | ❌ MISSING(R1/R2/R8 一致) | killer 缺位 · 3 轮 0 进展 |
 | **#027** cmpr3 mirror 残留 | ❌ NOT FIXED(R2 浮出后 R8 仍 96/4) | 1 行 Edit 可解 |
-| **#001/#009** i18n key 缺漏 | 🟡 PARTIAL(R37 补 5 个 h2,余 ~42) | 比 ISSUES.md 估"30"更糟 |
+| **#001/#009** i18n key 缺漏 | 🟡 PARTIAL(R37 补 5 个 h2,余 ~42) | 比 ../../r1-r7-ralph-loop/ISSUES.md 估"30"更糟 |
 | **#015** footer 死链 | ❌ NOT FIXED | 3 个 `href="#"` 仍在 line 2693-2695 |
 | **#017** mark-read 硬编码中文 | ❌ NOT FIXED | line 253 三元仍 zh-only |
 | **#002/#031** 章末 mark-read 缺 8 处 | ❌ STILL 8/9 missing | grep 全文 `data-mark-read` 仅 1 处 |

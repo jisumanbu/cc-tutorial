@@ -14,7 +14,7 @@
 扣分主要在 **a11y 落地不到位**：
 
 1. 多处 `outline:none` 没有 `:focus-visible` 替代，键盘用户在 hero `.grep`、`.term-input`、`.pb-prompt`、`.pb4-cell textarea`、`.onbd-step`、`.surf-card`、`.cheat-cmd`、`.dt-opt`、`.tweakr-seg button` 处看不见焦点。这是手册站 P0 级问题。
-2. `--ink-3 #6e7867` 在 `--bg #0e100e` 的对比度 ≈ **3.8:1**(ISSUES.md 记 3.6，重测略高，仍 < 4.5)。被大量用作正文 small/dim/eyebrow/uppercase label——影响范围远比想象大(全站约 60+ 处 `color:var(--ink-3)`)。
+2. `--ink-3 #6e7867` 在 `--bg #0e100e` 的对比度 ≈ **3.8:1**(../../r1-r7-ralph-loop/ISSUES.md 记 3.6，重测略高，仍 < 4.5)。被大量用作正文 small/dim/eyebrow/uppercase label——影响范围远比想象大(全站约 60+ 处 `color:var(--ink-3)`)。
 3. spacing 没有锚定一个 base unit，6/8/9/10/12/14/18/22/24/28/32/36/42/48/56/64 混用。
 4. 中英文混排没显式声明 fallback CJK font，JetBrains Mono 的 CJK 由系统默认顶上(macOS 是 PingFang)，行高与等宽节奏会在中文段轻微抖。
 

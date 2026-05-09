@@ -13,4 +13,4 @@
 - 17 子维矩阵全 ≥ 入口
 - 5 大护城河项 ≥ 入口
 - 三难度档 e2e 复测 ≥ 入口
-- ROUND_9_DELIVERY.md 写完
+- ../../r9-tutorial-quality/ROUND_9_DELIVERY.md 写完

@@ -200,4 +200,4 @@ HTTP server 用 `url` + `bearer_token_env_var` + `http_headers`。**OAuth**:`cod
 - Anthropic engineering blog 案例(Phase 4-5 期间需要时再补)
 - CC skills/hooks/sub-agents 进阶子页(Phase 5.5 内容填充时按需精读)
 
-**Phase 3 关闭。下一步:Phase 4 教学大纲制定**(SYLLABUS.md)。
+**Phase 3 关闭。下一步:Phase 4 教学大纲制定**(./SYLLABUS.md)。

@@ -269,7 +269,7 @@
 
 ## 与 Phase A benchmark 对照
 
-读取 `/Users/jliu/Projects/cc-tutorial/.team-reports/round-9/benchmark-{anthropic,openai,thirdparty,interactive}.md` 得到的 L1 cross-reference:
+读取 `/Users/jliu/Projects/cc-tutorial/docs/r9-tutorial-quality/team-reports/benchmark-{anthropic,openai,thirdparty,interactive}.md` 得到的 L1 cross-reference:
 
 | L1 子维 | Anthropic | OpenAI Codex | FCC Handbook | DLAI | Scrimba | runoob | **cc-tutorial 自评** | 我们 vs 对手 |
 |---|---|---|---|---|---|---|---|---|
@@ -292,7 +292,7 @@
 - `/Users/jliu/Projects/cc-tutorial/site/v2-terminal.js` 全文(465 行)— STR i18n 字典 + applyLang + initLevel + mark-read + progress
 - `/Users/jliu/Projects/cc-tutorial/site/v2-terminal.html` 抽样 L.1100-1190(hero/onboarding)、L.1239-1361(ch.01)、L.1790-1937(ch.05 完整)、L.1939-1971(ch.06 commands)、L.1973-2058(ch.06 mcp)、L.2114-2273(ch.07 cmpr/cmpr3/git)、L.2357-2398(ch.08 pick decision tree)、L.2402-2549(ch.08 cost)、L.2552-2762(ch.09 pitfalls)
 - `/Users/jliu/Projects/cc-tutorial/site/v2-extras.js` 抽样 L.115-192(cheat sheet)、L.486-505(cost calc data)、L.640-712(surf-grid)、L.713-740(cmpr3)、L.783-887(decision tree 3 棵)、L.1040-1117(hero demo)
-- `/Users/jliu/Projects/cc-tutorial/.team-reports/round-9/benchmark-{anthropic,openai,thirdparty,interactive}.md` Phase A 4 份 benchmark(对照评分参考)
+- `/Users/jliu/Projects/cc-tutorial/docs/r9-tutorial-quality/team-reports/benchmark-{anthropic,openai,thirdparty,interactive}.md` Phase A 4 份 benchmark(对照评分参考)
 
 Grep 结果定位:
 - `data-level-only` × 47 处(beginner 9 / intermediate 16 / advanced 17 + 5 杂项)
