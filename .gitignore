@@ -26,3 +26,4 @@ Thumbs.db
 
 # 本地下载的设计源(Claude Design tar 解压结果,体积大且非源代码)
 design/
+.vercel
