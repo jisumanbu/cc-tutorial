@@ -314,6 +314,12 @@
     'ch08-tip-beg':      { zh:'/cost 看一眼,先决定订阅再谈节流。', en:'Glance at /cost first; pick a plan, then talk throttling.' },
     'ch08-tip-mid':      { zh:'4 节流杠杆中嵌套 CLAUDE.md 最被低估。', en:'Among the 4 levers, nested CLAUDE.md is the most underused.' },
     'ch08-tip-adv':      { zh:'breakeven 看消息数,不是 token 数。', en:'Read break-even in messages, not tokens.' },
+
+    // R9 Phase E Group F P2 · ROI 卡片 breakeven 拐点 (calc-cost.ts breakeven_msgs)
+    // ${N} 占位符在 v2-extras.js renderResult 内用 toLocaleString 替换
+    'breakeven-label':   { zh:'超 ${N} msg/月,API 更便宜',           en:'Above ${N} msg/month, API beats subscription' },
+    'breakeven-api':     { zh:'API 已是按用量计费',                    en:'API is already pay-as-you-go' },
+
     'ch09-tip-beg':      { zh:'六张卡当开会前 checklist 过一遍。',  en:'Use the six cards as a pre-meeting checklist.' },
     'ch09-tip-mid':      { zh:'install/auth 占 70% 翻车,值得团队 onboarding。', en:'Install/auth = 70% of wrecks; worth team onboarding.' },
     'ch09-tip-adv':      { zh:'错误是同行者,把它写成卡片传下去。', en:'Errors are travel mates — write them as cards and pass them on.' },
@@ -350,6 +356,19 @@
                            en:'<b>Auth pattern</b>: multi-account + cross-device tokens collide (API key hijacks subscription / OAuth fails over SSH)' },
     'ch09-cat-runtime':  { zh:'<b>runtime 类规律</b>:Sandbox 拒命令 + Hooks 没 fire 占主流(配置错位 + 路径权限)',
                            en:'<b>Runtime pattern</b>: sandbox-blocked commands and hooks-not-firing dominate (mis-scoped config + path permissions)' },
+
+    // ── R9 Phase E B9 · ch.09 "我遇到过" checklist + 盲区分析 i18n
+    'pf-encountered':    { zh:'我遇到过',          en:'I have hit this' },
+    'pf-summary-h':      { zh:'你的盲区分析',       en:'Your blind-spot map' },
+    'pf-summary-total':  { zh:'总命中',            en:'Total recognised' },
+    'pf-summary-install':{ zh:'install 类(7 张)', en:'install class (7)' },
+    'pf-summary-auth':   { zh:'auth 类(4 张)',    en:'auth class (4)' },
+    'pf-summary-runtime':{ zh:'runtime 类(3 张)', en:'runtime class (3)' },
+    'pf-summary-classic':{ zh:'classic 6 张',      en:'classic 6' },
+    'pf-blind-spot':     { zh:'盲区在',            en:'Biggest blind spot' },
+    'pf-blind-none':     { zh:'三类比例均衡 · 没有明显盲区。', en:'All three classes balanced · no clear blind spot.' },
+    'pf-blind-zero':     { zh:'勾选你遇到过的卡片,看你的踩坑分布。',
+                           en:'Tick the cards you have hit; we will map your blind spots.' },
   };
   // R9 Phase E B6b · 桥接 STR 给 quiz.js(避免 quiz.js 重复定义文案)
   try { window.__QUIZ_STR_BRIDGE__ = STR; } catch(_){}
@@ -714,14 +733,56 @@
     term.querySelectorAll('.term-suggest button').forEach(b => b.addEventListener('click', () => run(b.dataset.cmd)));
     term.scrollTop = term.scrollHeight;
   }
-  function run(text){
-    pushHistory({ kind:'cmd', text });
-    let out;
+  // ── R9 Phase E B5 · multi-command 解析(`&&` / `;`)+ fail-fast 串行 ──
+  // 设计:`/init && /cost` → split → 每段单独跑,前段产出 warn/err 即中断
+  // 单条命令(无 && / ;):走旧路径,与之前行为完全一致
+  function runOne(text){
     if (text.startsWith('/')){
       const [c, ...rest] = text.split(' ');
-      const fn = T[c]; out = fn ? fn(rest.join(' '), lang) : T['__unknown'](text, lang);
-    } else { out = T['__natural'](text, lang); }
-    (out || []).forEach(o => pushHistory(o));
+      const fn = T[c];
+      return fn ? fn(rest.join(' '), lang) : T['__unknown'](text, lang);
+    }
+    return T['__natural'](text, lang);
+  }
+  // fail-fast 判定:输出里出现 'warn' 或 'err' 视为本段失败,中断后续
+  function outputFailed(out){
+    return Array.isArray(out) && out.some(o => o && (o.kind === 'warn' || o.kind === 'err'));
+  }
+  function run(text){
+    pushHistory({ kind:'cmd', text });
+    // 检测组合操作符:`&&` 或 `;` — 仅当输入以 `/` 开头(slash 命令链)才走 chain
+    // 自然语言里出现 ';' 不应触发(比如 "fix bug; ensure tests pass")
+    // && / ; 后必须接 `/`(下一段是 slash 命令)才视为链
+    const isSlashChain = text.trim().startsWith('/') && /(\s*&&\s*\/|\s*;\s*\/)/.test(text);
+    if (!isSlashChain){
+      const out = runOne(text);
+      (out || []).forEach(o => pushHistory(o));
+      paint();
+      return;
+    }
+    // 拆段:支持 && 和 ; 两种分隔,trim 空段
+    const segments = text.split(/\s*&&\s*|\s*;\s*/).map(s => s.trim()).filter(Boolean);
+    let aborted = false;
+    segments.forEach((seg, i) => {
+      if (aborted) {
+        pushHistory({ kind:'out', text: lang==='en'
+          ? '─── skipped (previous step failed): ' + seg + ' ───'
+          : '─── 已跳过(上一步失败):' + seg + ' ───' });
+        return;
+      }
+      // 分隔符行:首段不打分隔符(避免冗余),后续每段前打
+      if (i > 0 || segments.length > 1) {
+        pushHistory({ kind:'out', text: '─── ' + seg + ' ───' });
+      }
+      const out = runOne(seg);
+      (out || []).forEach(o => pushHistory(o));
+      if (outputFailed(out)) {
+        aborted = true;
+        pushHistory({ kind:'warn', text: lang==='en'
+          ? '⚠ chain aborted (fail-fast): step "' + seg + '" produced warn/err'
+          : '⚠ 链已中断(fail-fast):"' + seg + '" 产出 warn/err' });
+      }
+    });
     paint();
   }
   function termInit(){
@@ -922,6 +983,29 @@
       try { window.cc.rail.update(); } catch(_){}
     }
   });
+
+  // ── R9 Phase E A.S1 · prefers-reduced-motion 钩子(critique-2 S2.4) ──
+  // 当用户操作系统启用 reduced-motion 时,把 documentElement.dataset.motion 设 'off'
+  //   → CSS line ~1556 规则 `html[data-motion="off"] *:not(.fn-tx):not(.fn-tx *)`
+  //     禁所有装饰性动画/transition,豁免功能性 .fn-tx(mark-read · tweakr-sw 等)
+  // WCAG 2.3.3 (Pause, Stop, Hide) + L3.17 a11y 子维 P0 修
+  // 注:Tweaks panel 用户主动选 motion=off 时这里不覆盖(只在 reduce 时强制 off)
+  function applyReducedMotion(){
+    try {
+      const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      if (mq.matches) {
+        document.documentElement.dataset.motion = 'off';
+      }
+    } catch(_) {}
+  }
+  applyReducedMotion();
+  try {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // 现代浏览器 addEventListener('change',…),老 Safari 用 addListener
+    const handler = applyReducedMotion;
+    if (mq.addEventListener) mq.addEventListener('change', handler);
+    else if (mq.addListener) mq.addListener(handler);
+  } catch(_) {}
 
   applyLang();
   termInit();

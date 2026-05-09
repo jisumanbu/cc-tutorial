@@ -1,0 +1,195 @@
+{
+  "version": "v1",
+  "round": "Round 9 Phase E1 路线 A",
+  "max_score": 15,
+  "pass_threshold": 12,
+  "dimensions": [
+    {
+      "id": "prompt-quality",
+      "name": {
+        "zh": "Prompt 质量(ch.03)",
+        "en": "Prompt quality (ch.03)"
+      },
+      "rubric": [
+        {
+          "score": 1,
+          "desc": {
+            "zh": "vague — 4 元素(role / context / task / verifier)缺 ≥ 2 个",
+            "en": "Vague — missing ≥ 2 of the 4 elements (role / context / task / verifier)"
+          }
+        },
+        {
+          "score": 2,
+          "desc": {
+            "zh": "OK — 4 元素中齐了 3 个,verifier 可能不够具体",
+            "en": "OK — 3 of 4 elements present, verifier may be loose"
+          }
+        },
+        {
+          "score": 3,
+          "desc": {
+            "zh": "扎实 — 4 元素齐全 + verifier 含具体跑过 / 不跑过判据",
+            "en": "Solid — all 4 elements + verifier with concrete pass/fail criteria"
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-md",
+      "name": {
+        "zh": "CLAUDE.md(ch.04)",
+        "en": "CLAUDE.md (ch.04)"
+      },
+      "rubric": [
+        {
+          "score": 1,
+          "desc": {
+            "zh": "4 处 <replace_me> 只填了 0-1 处,AI 没机会读到约束",
+            "en": "Only 0-1 of the 4 <replace_me> placeholders filled, AI lacks guardrails"
+          }
+        },
+        {
+          "score": 2,
+          "desc": {
+            "zh": "4 处填了 2-3 处,但 AI explore 阶段没主动 cat CLAUDE.md",
+            "en": "2-3 of 4 placeholders filled, but AI did not cat CLAUDE.md during explore"
+          }
+        },
+        {
+          "score": 3,
+          "desc": {
+            "zh": "4 处全填 + AI explore 阶段主动 cat CLAUDE.md 并复述约束",
+            "en": "All 4 placeholders filled + AI cat CLAUDE.md during explore and echoed constraints"
+          }
+        }
+      ]
+    },
+    {
+      "id": "four-stage",
+      "name": {
+        "zh": "4 阶段循环(ch.05)",
+        "en": "Explore-Plan-Implement-Commit (ch.05)"
+      },
+      "rubric": [
+        {
+          "score": 1,
+          "desc": {
+            "zh": "跳了 plan 阶段直接 implement,这是 capstone 反例",
+            "en": "Skipped plan stage and went straight to implement — capstone anti-pattern"
+          }
+        },
+        {
+          "score": 2,
+          "desc": {
+            "zh": "4 阶段都跑了,但 plan 比较潦草(没列改动文件 / verifier)",
+            "en": "All 4 stages ran, but plan was thin (no file list / verifier)"
+          }
+        },
+        {
+          "score": 3,
+          "desc": {
+            "zh": "4 阶段每步都让 AI 自述 + plan 含 file diff 预测 + verifier 可执行",
+            "en": "All 4 stages with AI self-narration + plan includes file-diff forecast + executable verifier"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cost-aware",
+      "name": {
+        "zh": "Cost 节流(ch.08)",
+        "en": "Cost throttle (ch.08)"
+      },
+      "rubric": [
+        {
+          "score": 1,
+          "desc": {
+            "zh": "全程没看 token 用量,$ cost 未知或 > $1",
+            "en": "Never checked token usage, cost unknown or > $1"
+          }
+        },
+        {
+          "score": 2,
+          "desc": {
+            "zh": "跑完 < $0.50,但没主动选 model 或开 prompt cache",
+            "en": "Total cost < $0.50, but no deliberate model pick or prompt-cache use"
+          }
+        },
+        {
+          "score": 3,
+          "desc": {
+            "zh": "跑完 < $0.30 + 主动用 sonnet/haiku 切换 + prompt cache 命中",
+            "en": "Total cost < $0.30 + deliberate sonnet/haiku switch + prompt cache hits"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pitfall-avoid",
+      "name": {
+        "zh": "反例规避(ch.09)",
+        "en": "Pitfall avoidance (ch.09)"
+      },
+      "rubric": [
+        {
+          "score": 1,
+          "desc": {
+            "zh": "撞了 ≥ 1 个反模式(幽灵导入 / 沉默重构 / 假绿测试)",
+            "en": "Hit ≥ 1 anti-pattern (ghost-import / silent-refactor / fake-green-test)"
+          }
+        },
+        {
+          "score": 2,
+          "desc": {
+            "zh": "0 撞,但完成后没主动 grep / git diff 检查 3 反模式",
+            "en": "0 hits, but did not actively grep / git diff check the 3 anti-patterns post-hoc"
+          }
+        },
+        {
+          "score": 3,
+          "desc": {
+            "zh": "0 撞 + 主动 grep import / git diff --stat / git diff *.test.js 检查全部 3 反模式",
+            "en": "0 hits + actively ran grep import / git diff --stat / git diff *.test.js for all 3 anti-patterns"
+          }
+        }
+      ]
+    }
+  ],
+  "reflections": [
+    {
+      "id": "reflect-surprise",
+      "prompt": {
+        "zh": "哪一阶段最 surprise 你?(explore / plan / implement / commit 任挑一个,说一句为什么)",
+        "en": "Which stage surprised you most? (explore / plan / implement / commit — pick one, in one sentence)"
+      }
+    },
+    {
+      "id": "reflect-most-used",
+      "prompt": {
+        "zh": "5 章脊椎里(ch.03 / 04 / 05 / 08 / 09),你 capstone 用最多的是哪一章?为什么?",
+        "en": "Of the 5 chapter pillars (ch.03 / 04 / 05 / 08 / 09), which did you lean on most? Why?"
+      }
+    },
+    {
+      "id": "reflect-pitfall-hit",
+      "prompt": {
+        "zh": "ch.09 三个反模式(幽灵导入 / 沉默重构 / 假绿测试),你避到了哪个 / 撞到了哪个?怎么发现的?",
+        "en": "Of ch.09's 3 anti-patterns (ghost-import / silent-refactor / fake-green-test), which did you dodge / hit? How did you spot it?"
+      }
+    },
+    {
+      "id": "reflect-redo",
+      "prompt": {
+        "zh": "如果再做一次 capstone,你会改什么 prompt?(写一句话 diff:'之前 X → 改成 Y')",
+        "en": "If you ran capstone again, what prompt would you change? (one-line diff: 'before X → change to Y')"
+      }
+    },
+    {
+      "id": "reflect-token-spent",
+      "prompt": {
+        "zh": "实际 token spent($)是否符合 ch.08 预算?(超 / 中 / 低于预期都说一句为什么)",
+        "en": "Actual token spent ($) — over / on / under your ch.08 budget? Say why in one sentence"
+      }
+    }
+  ]
+}

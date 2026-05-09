@@ -1,0 +1,1055 @@
+{
+  "rubric": {
+    "version": "r9-b6a-v1",
+    "generated": "2026-05-09",
+    "author": "fixer-B6a",
+    "source": "OPTIMIZATION_PROPOSAL_final.md B6a + critique-1-pedagogist Issue P1.1",
+    "tiers": {
+      "retrieval": {
+        "bloom": ["Remember", "Understand"],
+        "type": "single-choice",
+        "purpose": { "zh": "巩固术语 / 命名 / 命令记忆", "en": "Reinforce terms / naming / command recall" },
+        "score_band": { "correct": 2, "half_truth": 1, "wrong": 0 }
+      },
+      "evaluate": {
+        "bloom": ["Evaluate"],
+        "type": "evaluate-pair",
+        "purpose": { "zh": "用 rubric 对比 2 份 artifact,选符合的那份", "en": "Compare two artifacts against a rubric, pick the one that fits" },
+        "score_band": { "correct": 2, "half_truth": 1, "wrong": 0 }
+      },
+      "analyze": {
+        "bloom": ["Analyze"],
+        "type": "analyze-rubric",
+        "purpose": { "zh": "找冗余 / 找反模式 / 选最匹配机制", "en": "Identify redundancy / anti-pattern / best-matching mechanism" },
+        "score_band": { "correct": 2, "half_truth": 1, "wrong": 0 }
+      },
+      "metacognitive": {
+        "bloom": ["Evaluate", "Reflect"],
+        "type": "metacognitive",
+        "purpose": { "zh": "判断 AI 失败弧线的关键回头点", "en": "Judge the key step where the AI should pause and re-read" },
+        "score_band": { "correct": 2, "half_truth": 1, "wrong": 0 }
+      }
+    },
+    "distractor_principles": [
+      { "id": "half-truth", "zh": "部分正确,漏关键约束", "en": "Partially correct, missing a key constraint" },
+      { "id": "common-misconception", "zh": "用户最易 first-instinct 选的错答案", "en": "First-instinct trap based on common confusion" },
+      { "id": "overgeneralization", "zh": "正确机制但 scope 错", "en": "Correct mechanism but wrong scope" },
+      { "id": "false-analogy", "zh": "从 surface 外推到不适用场景", "en": "Surface analogy that fails in this scope" }
+    ],
+    "scoring": {
+      "max_total": 36,
+      "thresholds": {
+        "mastery": { "min": 30, "label": { "zh": "你已经掌握", "en": "You've got it" } },
+        "review": { "min": 22, "label": { "zh": "回头复习这几章", "en": "Revisit these chapters" } },
+        "restart": { "min": 0, "label": { "zh": "建议重新读这几章", "en": "Re-read these chapters" } }
+      }
+    },
+    "level_budget": {
+      "beginner": { "questions_per_chapter": 1, "tiers_shown": ["retrieval"] },
+      "intermediate": { "questions_per_chapter": 2, "tiers_shown": ["retrieval", "evaluate", "analyze", "metacognitive"] },
+      "advanced": { "questions_per_chapter": 2, "tiers_shown": ["retrieval", "evaluate", "analyze", "metacognitive"] }
+    }
+  },
+  "questions": [
+    {
+      "id": "ch01-q1",
+      "chapter": "install",
+      "tier": "retrieval",
+      "bloom": "Understand",
+      "type": "single-choice",
+      "question": {
+        "zh": "Claude Code 的 6 个 surface(终端 / VS Code / JetBrains / 桌面 / 网页 / iOS)之间是什么关系?",
+        "en": "What is the relationship between Claude Code's 6 surfaces (terminal / VS Code / JetBrains / desktop / web / iOS)?"
+      },
+      "options": [
+        {
+          "zh": "6 个互相独立的产品,各有自己的 CLAUDE.md / 配置 / MCP",
+          "en": "6 independent products, each with its own CLAUDE.md / config / MCP",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错。这是 common misconception — 看到 6 个 surface 以为是 6 个独立产品。实际是 6 个 surface 共享同一份 CLAUDE.md / settings / MCP。",
+            "en": "Wrong. Common misconception — looks like 6 separate products. Actually 6 surfaces share the same CLAUDE.md / settings / MCP."
+          }
+        },
+        {
+          "zh": "6 个 surface 共享同一份 CLAUDE.md / settings / MCP 配置 — 是统一引擎的不同入口",
+          "en": "All 6 surfaces share the same CLAUDE.md / settings / MCP — different entrances to the same unified engine",
+          "correct": true,
+          "score": 2,
+          "explain": {
+            "zh": "对。ch.01 起句:'Claude Code 不是单一 CLI。它是 6 个 surface 的统一引擎'。选哪个 surface 是个人偏好,但底层配置统一。",
+            "en": "Correct. ch.01 opening: 'Claude Code is not a single CLI. It is a unified engine across 6 surfaces.' Pick the surface you like; the configuration underneath is unified."
+          }
+        },
+        {
+          "zh": "终端版是主版本,其他 5 个是 reduced-feature 派生版",
+          "en": "The terminal is the primary version; the other 5 are reduced-feature derivatives",
+          "correct": false,
+          "score": 1,
+          "explain": {
+            "zh": "Half-truth。终端确实是 best-supported 版本,但其他 surface 不是 'reduced-feature' — 它们对应不同使用场景(VS Code 适合 IDE-bound / 网页适合 0 安装 try)。",
+            "en": "Half-truth. Terminal is best-supported, but the others aren't 'reduced-feature' derivatives — they fit different scenarios (VS Code = IDE-bound; web = 0-install trial)."
+          }
+        },
+        {
+          "zh": "网页版是 free 试用版,其他 5 个需要付费订阅才能用",
+          "en": "Web is a free trial; the other 5 require a paid subscription",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错。所有 surface 都依赖账号订阅;网页版是 0 安装,但订阅要求和终端版一致。",
+            "en": "Wrong. All surfaces depend on an account / subscription; web is 0-install but the subscription requirement is the same as terminal."
+          }
+        }
+      ],
+      "fallback_hint": {
+        "zh": "回顾 ch.01 起句段(install 章节'选你的 surface'前 2 段)— 'Claude Code 不是单一 CLI'。",
+        "en": "Review ch.01 opening (the 2 paragraphs before 'Pick your surface') — 'Claude Code is not a single CLI'."
+      }
+    },
+    {
+      "id": "ch01-q2",
+      "chapter": "install",
+      "tier": "evaluate",
+      "bloom": "Evaluate",
+      "type": "evaluate-pair",
+      "question": {
+        "zh": "你想'周末试一下 Claude Code,先看看能不能帮我改一个小 React bug'。下面 2 条 surface 选择策略,哪个更适合这个场景?(用 ch.01 5 分钟首次成功 rubric 评判)",
+        "en": "You want to 'try Claude Code over the weekend, see if it can fix a small React bug'. Which of the two surface-picking strategies fits better? (Apply the ch.01 5-min first-success rubric.)"
+      },
+      "context": {
+        "zh": "rubric 4 元素:① 0 安装门槛 / ② 5 分钟内能问第一句 / ③ 不需要装 PATH / shell / npm / ④ 出问题可弃用不留痕迹",
+        "en": "Rubric 4 elements: (1) 0 install barrier / (2) first prompt within 5 min / (3) no PATH / shell / npm setup / (4) trash-able if it doesn't work"
+      },
+      "options": [
+        {
+          "zh": "选项 A:打开 claude.ai 网页版,贴一段你的 React 代码进去问 — 不安装、不配 PATH、20 秒登录就能问。",
+          "en": "Option A: open claude.ai web, paste a chunk of your React code — no install, no PATH, 20s to log in and ask.",
+          "correct": true,
+          "score": 2,
+          "explain": {
+            "zh": "对。4 元素全 hit:0 安装(✓)/ < 5 分钟问到(✓)/ 没 PATH 配置(✓)/ 关浏览器即弃用(✓)。ch.01 绿框 'beginner' 段直接推荐网页版作为 0 门槛起点。",
+            "en": "Correct. All 4 rubric elements hit: 0 install (Y) / first prompt < 5 min (Y) / no PATH (Y) / close-tab to discard (Y). ch.01 green-box for beginner explicitly recommends web."
+          }
+        },
+        {
+          "zh": "选项 B:跑 `curl -fsSL https://claude.ai/install.sh | bash`,装 native CLI,然后 `cd` 到你的 repo 跑 `claude` — 长期最强,周末就先用这条。",
+          "en": "Option B: run `curl -fsSL https://claude.ai/install.sh | bash`, install native CLI, then `cd` into the repo and run `claude` — strongest long-term, use it from day one.",
+          "correct": false,
+          "score": 1,
+          "explain": {
+            "zh": "Half-truth。Native install 的确是长期最强,但 4 元素只 hit 1(长期价值)— 0 安装(✗)/ 5 分钟内问到(✗ 通常 PATH 配错就 10 分钟过去了)/ 不需要 shell(✗)/ 弃用要清 PATH(✗)。'周末试一下' = 试用 mode,不是落地 mode。",
+            "en": "Half-truth. Native install is strongest long-term, but only 1 of 4 rubric elements hits — 0 install (N) / 5min first prompt (N, PATH errors eat 10 min) / no shell config (N) / clean uninstall (N). 'Try over the weekend' = trial mode, not commit mode."
+          }
+        }
+      ],
+      "rubric_inline": [
+        { "zh": "0 安装门槛", "en": "0-install barrier" },
+        { "zh": "5 分钟内能问第一句", "en": "First prompt < 5 min" },
+        { "zh": "不需要 PATH / shell / npm 配置", "en": "No PATH / shell / npm setup" },
+        { "zh": "出问题可弃用不留痕迹", "en": "Trash-able if it fails" }
+      ],
+      "fallback_hint": {
+        "zh": "回顾 ch.01 'beginner 第一次?' 绿框段 + '5 分钟首次成功路径' 4 步。",
+        "en": "Revisit ch.01 'beginner first time?' green box + 'Pick your surface' 5-min first-success steps."
+      }
+    },
+    {
+      "id": "ch02-q1",
+      "chapter": "cli",
+      "tier": "retrieval",
+      "bloom": "Remember",
+      "type": "single-choice",
+      "question": {
+        "zh": "下面 4 个命令,哪一个的功能是'把当前会话的对话历史清空,但保留 CLAUDE.md'?",
+        "en": "Which of the 4 commands clears the current conversation history while preserving CLAUDE.md?"
+      },
+      "options": [
+        {
+          "zh": "/init",
+          "en": "/init",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错。/init 是首次进项目时让 CC 扫代码生成 CLAUDE.md(38 行 starter)— 是'生成项目宪法',不是'清对话'。",
+            "en": "Wrong. /init scans the repo and creates a starter CLAUDE.md (~38 lines) on first entry — it generates project constitution, not clears history."
+          }
+        },
+        {
+          "zh": "/help",
+          "en": "/help",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错。/help 列出所有 slash 命令 — 是'发现命令',不是'清对话'。",
+            "en": "Wrong. /help lists all slash commands — it discovers commands, doesn't clear history."
+          }
+        },
+        {
+          "zh": "/clear",
+          "en": "/clear",
+          "correct": true,
+          "score": 2,
+          "explain": {
+            "zh": "对。data.js C['/clear'] 输出 '⚠ 已清空 28 条上下文消息。CLAUDE.md 保留'。任务切换前先 /clear 是 ch.02 小白必学 6 命令的关键之一。",
+            "en": "Correct. data.js C['/clear'] returns '⚠ Cleared 28 messages from context. CLAUDE.md is preserved.' /clear before switching tasks is one of ch.02's beginner-must-know 6 commands."
+          }
+        },
+        {
+          "zh": "/compact",
+          "en": "/compact",
+          "correct": false,
+          "score": 1,
+          "explain": {
+            "zh": "Half-truth。/compact 是中级命令 — '摘要式压缩历史 184k → ~40k tokens,保留决策细节'。它不'清空'对话,而是压缩;比 /clear 更克制。",
+            "en": "Half-truth. /compact is an intermediate command — 'summary-compresses history 184k → ~40k tokens, preserves decisions'. It does not clear; it compresses. More conservative than /clear."
+          }
+        }
+      ],
+      "fallback_hint": {
+        "zh": "回顾 ch.02 '小白必学 6 命令' 列表 + data.js C['/clear'] 输出。",
+        "en": "Revisit ch.02 'Beginner must-know 6 commands' list + data.js C['/clear'] output."
+      }
+    },
+    {
+      "id": "ch02-q2",
+      "chapter": "cli",
+      "tier": "evaluate",
+      "bloom": "Evaluate",
+      "type": "evaluate-pair",
+      "question": {
+        "zh": "下面 2 段是 ch.02 '假终端' 输入 '/init' 后可能出现的输出。哪一段是 ch.02 真实假终端 / data.js 真实模型反馈格式?(对照 4 元素 rubric 评判)",
+        "en": "Below are two possible outputs after typing '/init' in ch.02's faux-terminal. Which one matches ch.02's real faux-terminal / data.js model-output format? (Apply the 4-element rubric.)"
+      },
+      "context": {
+        "zh": "rubric 4 元素:① 有'扫描中 / Scanning' 进度行 / ② 列出文件数 + stack + 测试框架 / ③ 用 ✓ ok 标识符标 'CLAUDE.md 写出' / ④ 末尾给一句 takeaway",
+        "en": "Rubric 4 elements: (1) 'Scanning…' progress line / (2) lists file count + stack + test runner / (3) ✓ marker for 'wrote CLAUDE.md' / (4) closing takeaway sentence"
+      },
+      "options": [
+        {
+          "zh": "段 A:`正在扫描仓库 …` `· 1 421 个文件,18 个包,2 个 lockfile` `· 主栈:TypeScript / Vite / React` `· 测试框架:vitest` `✓ 已生成 CLAUDE.md(38 行,2.1 KB)` `像写 README 一样维护它——模型会在每次对话前读它`。",
+          "en": "Segment A: `Scanning repository …` `· 1 421 files, 18 packages, 2 lockfiles` `· primary stack: TypeScript / Vite / React` `· test runner: vitest` `✓ Wrote CLAUDE.md (38 lines, 2.1 KB)` `Edit it like a README — the model will read it before every session.`",
+          "correct": true,
+          "score": 2,
+          "explain": {
+            "zh": "对。4 元素全 hit:扫描行(✓)/ 1 421 文件 + Vite/React + vitest(✓)/ ✓ Wrote CLAUDE.md(✓)/ '像写 README 一样' takeaway(✓)。这是 data.js C['/init'] 的真实输出,你可以现在去 ch.02 假终端敲一次验证。",
+            "en": "Correct. All 4 rubric elements hit: scanning line (Y) / 1 421 files + Vite/React + vitest (Y) / ✓ Wrote CLAUDE.md (Y) / 'Edit like README' takeaway (Y). This is data.js C['/init'] output verbatim — you can verify now in the ch.02 faux-terminal."
+          }
+        },
+        {
+          "zh": "段 B:`✓ Initialized` `Created CLAUDE.md with default template` `Run /help to see commands` `Type your first prompt to begin`。",
+          "en": "Segment B: `✓ Initialized` `Created CLAUDE.md with default template` `Run /help to see commands` `Type your first prompt to begin`",
+          "correct": false,
+          "score": 1,
+          "explain": {
+            "zh": "Half-truth。看似合理但 4 元素只 hit 1 — ✓ Created(✓)/ 没扫描行(✗)/ 没列文件数 + stack + 测试框架(✗)/ 没 'edit like README' takeaway(✗)。这是泛 CLI 的 generic 输出,不是 CC /init 的真实模型反馈。CC /init 的精确性在于它'扫描后告诉你它看到了什么'。",
+            "en": "Half-truth. Plausible but only 1 of 4 rubric elements hit — ✓ Created (Y) / no scanning line (N) / no file count + stack + test runner (N) / no 'edit like README' takeaway (N). This is generic CLI output, not CC /init's real reply. CC /init's signature is 'scan then tell you what I saw'."
+          }
+        }
+      ],
+      "rubric_inline": [
+        { "zh": "有 '扫描中 / Scanning' 进度行", "en": "'Scanning…' progress line" },
+        { "zh": "列出文件数 + stack + 测试框架", "en": "Lists file count + stack + test runner" },
+        { "zh": "用 ✓ ok 标识符标 'CLAUDE.md 写出'", "en": "Uses ✓ marker for 'wrote CLAUDE.md'" },
+        { "zh": "末尾给一句 takeaway", "en": "Closing takeaway sentence" }
+      ],
+      "fallback_hint": {
+        "zh": "回顾 data.js C['/init'] 函数输出 + ch.02 假终端示例。",
+        "en": "Revisit data.js C['/init'] function output + ch.02 faux-terminal example."
+      }
+    },
+    {
+      "id": "ch03-q1",
+      "chapter": "prompt",
+      "tier": "retrieval",
+      "bloom": "Remember",
+      "type": "single-choice",
+      "question": {
+        "zh": "ch.03 推荐的 4 元素 prompt 框架是哪 4 个?(Codex 官方推荐,CC 用同一思路)",
+        "en": "What are the 4 elements of ch.03's recommended prompt framework? (Codex's official rubric; CC uses the same idea.)"
+      },
+      "options": [
+        {
+          "zh": "where(文件 / 范围)/ what(症状 / 目标)/ not(约束)/ done(验收)",
+          "en": "where (file / scope) / what (symptom / goal) / not (constraints) / done (acceptance)",
+          "correct": true,
+          "score": 2,
+          "explain": {
+            "zh": "对。ch.03 第 2 段直接列出:'一个好提示词至少要回答四件事:where(文件、范围)、what(症状或目标)、not(约束)、done(验收)'。pb-meter 的 5 分对应 file / symptom / contrast / constraint / acceptance。",
+            "en": "Correct. ch.03 §2: 'A good prompt answers at least 4 things: where (file/scope), what (symptom/goal), not (constraints), done (acceptance).' The pb-meter's 5/5 score maps file / symptom / contrast / constraint / acceptance."
+          }
+        },
+        {
+          "zh": "goal / context / examples / format(GCEF 框架)",
+          "en": "goal / context / examples / format (GCEF framework)",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错。这是泛 LLM prompt 圈常用的 GCEF / RTF 等框架,不是 ch.03 教的 4 元素。ch.03 framework 强调 'done when'(验收)而 GCEF 把它弱化成 'format'。",
+            "en": "Wrong. GCEF / RTF are generic LLM-prompt frameworks but not what ch.03 teaches. ch.03 emphasizes 'done when' (acceptance), which GCEF underweights as 'format'."
+          }
+        },
+        {
+          "zh": "role / task / context / examples(RTCE 框架)",
+          "en": "role / task / context / examples (RTCE framework)",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错。这是另一个流行框架(类似 ChatGPT prompt engineering),不是 ch.03 教的。ch.03 不要求设 'role',要求显式 'not / done'。",
+            "en": "Wrong. RTCE is another popular framework (ChatGPT prompt-engineering style), not ch.03's. ch.03 does NOT ask for 'role'; it requires explicit 'not / done'."
+          }
+        },
+        {
+          "zh": "where / what / how / why",
+          "en": "where / what / how / why",
+          "correct": false,
+          "score": 1,
+          "explain": {
+            "zh": "Half-truth。前 2 个对(where / what),但后 2 个错 — ch.03 强调 'not'(约束)和 'done'(验收),不是 'how' 和 'why'。'how' 让 AI 决定才有意义,'why' 是给同事看不是给 AI 看。",
+            "en": "Half-truth. First 2 are right (where / what) but last 2 are wrong — ch.03 emphasizes 'not' (constraints) and 'done' (acceptance), not 'how' and 'why'. 'How' should be left to the AI; 'why' is for humans, not AI."
+          }
+        }
+      ],
+      "fallback_hint": {
+        "zh": "回顾 ch.03 §2(`<p data-i18n=\"ch2-p2\">` 那段)+ pb4 4 元素填空段。",
+        "en": "Revisit ch.03 §2 (`<p data-i18n=\"ch2-p2\">`) + pb4 4-element fill-in section."
+      }
+    },
+    {
+      "id": "ch03-q2",
+      "chapter": "prompt",
+      "tier": "evaluate",
+      "bloom": "Evaluate",
+      "type": "evaluate-pair",
+      "question": {
+        "zh": "下面 2 段 prompt 都问'修登录页'。用 ch.03 4 元素 rubric(where / what / not / done)给两段打分,哪一段分数更高?",
+        "en": "Both prompts below ask to 'fix the login page'. Use ch.03's 4-element rubric (where / what / not / done). Which scores higher?"
+      },
+      "context": {
+        "zh": "rubric 4 元素:where(文件 / 范围)/ what(症状 / 目标)/ not(约束:'不要重构 / 不要碰 X')/ done(验收:'跑哪个测试通过 / 输出符合什么')",
+        "en": "Rubric 4 elements: where (file/scope) / what (symptom/goal) / not (constraints: 'do not refactor / do not touch X') / done (acceptance: 'run which test passes / output meets what')"
+      },
+      "options": [
+        {
+          "zh": "Prompt A:`Login page (src/auth/Login.tsx): clicking \"Sign in\" does nothing in Safari, works in Chrome. Network tab shows the request never fires. Locate the cause first; propose a minimal fix — do not refactor. After applying, run npm test and confirm auth.spec.ts passes.`",
+          "en": "Prompt A: `Login page (src/auth/Login.tsx): clicking \"Sign in\" does nothing in Safari, works in Chrome. Network tab shows the request never fires. Locate the cause first; propose a minimal fix — do not refactor. After applying, run npm test and confirm auth.spec.ts passes.`",
+          "correct": true,
+          "score": 2,
+          "explain": {
+            "zh": "对。4 元素 5/5 全 hit:where = src/auth/Login.tsx(✓)/ what = Safari click 不响应 + network 没发请求(✓)/ contrast = Chrome works(隐含,加分)/ not = do not refactor(✓)/ done = npm test 通过 + auth.spec.ts(✓)。这是 ch.03 pb-good 范例的精简版,5/5 分。",
+            "en": "Correct. 5/5 hit: where = src/auth/Login.tsx (Y) / what = Safari click does nothing + network never fires (Y) / contrast = Chrome works (implicit bonus) / not = do not refactor (Y) / done = npm test + auth.spec.ts pass (Y). This is the ch.03 pb-good exemplar, 5/5."
+          }
+        },
+        {
+          "zh": "Prompt B:`登录有问题,Safari 不能用。请帮我修一下,顺便重新整理 src/auth 让代码更好维护。完成后告诉我都改了什么。`",
+          "en": "Prompt B: `Login has issues, Safari doesn't work. Please fix it and refactor src/auth while you're at it for better maintainability. Tell me what you changed when done.`",
+          "correct": false,
+          "score": 1,
+          "explain": {
+            "zh": "Half-truth。看似 'where + what + done' 都有,但 4 元素打分只 1.5/5:where 模糊('登录' 没指 Login.tsx)/ what 模糊('有问题' 没指症状)/ not 反向(主动要求 refactor 是 ch.09 pitfall #02 沉默重构反模式)/ done 模糊('告诉我改了什么' ≠ 跑测试通过)。这种 prompt 就是 ch.03 第 1 段说的'帮我修一下登录'。",
+            "en": "Half-truth. Looks like it has 'where + what + done', but rubric scores only 1.5/5: where is vague ('login' not 'Login.tsx') / what is vague ('issues' is not a symptom) / not goes the wrong way (asking for refactor = ch.09 pitfall #02 'silent refactor' anti-pattern) / done is vague ('tell me what you changed' ≠ test passes). This is ch.03 §1's 'help me fix login' archetype."
+          }
+        }
+      ],
+      "rubric_inline": [
+        { "zh": "where(文件 / 范围)", "en": "where (file / scope)" },
+        { "zh": "what(症状 / 目标)", "en": "what (symptom / goal)" },
+        { "zh": "not(约束)", "en": "not (constraints)" },
+        { "zh": "done(验收测试 / 输出)", "en": "done (acceptance test / output)" }
+      ],
+      "fallback_hint": {
+        "zh": "回顾 ch.03 pb-bad / pb-good 对照 + pb4 4 元素填空 + ch.09 pitfall #02 沉默重构。",
+        "en": "Revisit ch.03 pb-bad / pb-good contrast + pb4 4-element exercise + ch.09 pitfall #02 silent refactor."
+      }
+    },
+    {
+      "id": "ch04-q1",
+      "chapter": "context",
+      "tier": "retrieval",
+      "bloom": "Understand",
+      "type": "single-choice",
+      "question": {
+        "zh": "CC 的 CLAUDE.md 4 级 scope 优先级,从高到低是哪个顺序?",
+        "en": "What is CC's CLAUDE.md 4-level scope priority order, highest first?"
+      },
+      "options": [
+        {
+          "zh": "① managed policy → ② local(./CLAUDE.local.md)→ ③ project root(./CLAUDE.md)→ ④ user(~/.claude/CLAUDE.md)",
+          "en": "(1) managed policy → (2) local (./CLAUDE.local.md) → (3) project root (./CLAUDE.md) → (4) user (~/.claude/CLAUDE.md)",
+          "correct": true,
+          "score": 2,
+          "explain": {
+            "zh": "对。ch.04 中级层 4 级 scope 段直接列出。① managed policy(企业 IT 强制)→ ② local override(gitignore)→ ③ project root(团队 share)→ ④ user(跨项目个人偏好)。冲突时高级别 win。",
+            "en": "Correct. ch.04 intermediate § lists this exactly. (1) managed policy (enforced by enterprise IT) → (2) local override (gitignored) → (3) project root (team-shared) → (4) user (cross-project personal). Higher-level wins on conflict."
+          }
+        },
+        {
+          "zh": "① user(~/.claude/CLAUDE.md)→ ② project root → ③ local → ④ managed policy",
+          "en": "(1) user (~/.claude/CLAUDE.md) → (2) project root → (3) local → (4) managed policy",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错(完全反向)。这是 common misconception — 用户以为'我的 ~/.claude' 优先级最高(自己的家目录嘛),但企业部署反过来:managed policy 强制覆盖一切,user 是 fallback。",
+            "en": "Wrong (fully reversed). Common misconception — users think '~/.claude' wins because it's the home directory, but enterprise deployment is the opposite: managed policy overrides everything; user is the fallback."
+          }
+        },
+        {
+          "zh": "① project root → ② local → ③ user → ④ managed policy",
+          "en": "(1) project root → (2) local → (3) user → (4) managed policy",
+          "correct": false,
+          "score": 1,
+          "explain": {
+            "zh": "Half-truth。3 个相对顺序错(project root 不是最高)+ managed policy 不是最低。'managed policy' 出现就意味着公司 IT 强制,正是为了 override 用户级和项目级。",
+            "en": "Half-truth. Project root is not the top, and managed policy is not the bottom. The whole point of 'managed policy' is enterprise IT enforcement, which has to override user and project."
+          }
+        },
+        {
+          "zh": "① local → ② managed policy → ③ user → ④ project root",
+          "en": "(1) local → (2) managed policy → (3) user → (4) project root",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错。local 不是最高 — 这是 overgeneralization,把 'local' 当成 'most-specific so wins'。但 managed policy 是企业强制,语义上必须 override local。",
+            "en": "Wrong. Local is not the top — overgeneralization, assuming 'local = most-specific so wins'. But managed policy is enterprise-enforced and semantically must override local."
+          }
+        }
+      ],
+      "fallback_hint": {
+        "zh": "回顾 ch.04 中级层 'CC 4 级 scope' 列表 — 那段从 ① managed policy 直接往下数。",
+        "en": "Revisit ch.04 intermediate '4-level scope' list — counts from (1) managed policy down."
+      }
+    },
+    {
+      "id": "ch04-q2",
+      "chapter": "context",
+      "tier": "analyze",
+      "bloom": "Analyze",
+      "type": "analyze-rubric",
+      "question": {
+        "zh": "下面是一份团队提交的 30 行 CLAUDE.md 草稿。哪一行是**反模式 / 应该删掉**?(找冗余 / 反模式 — 用 ch.04 'Claude 自己读代码能猜到的不要写' 原则)",
+        "en": "Below is a 30-line CLAUDE.md draft a team submitted. Which line is an **anti-pattern / should be removed**? (Find redundancy / anti-pattern — apply ch.04's 'if Claude can guess from code, don't write it' principle.)"
+      },
+      "context": {
+        "zh": "CLAUDE.md 草稿:\n```\n## stack\n- React 18 + TypeScript\n- Tests: Vitest\n## conventions\n- Use `pnpm` for package management\n- Imports use `@/...` aliases — never `../../`\n- This repo uses JavaScript files with .ts extension because we transpile\n## do not touch\n- /migrations/* — generated, edit schema.ts instead\n- .env, wrangler.toml secrets\n## commands\n- dev: \"pnpm dev\"\n- test: \"pnpm vitest run\"\n```",
+        "en": "CLAUDE.md draft:\n```\n## stack\n- React 18 + TypeScript\n- Tests: Vitest\n## conventions\n- Use `pnpm` for package management\n- Imports use `@/...` aliases — never `../../`\n- This repo uses JavaScript files with .ts extension because we transpile\n## do not touch\n- /migrations/* — generated, edit schema.ts instead\n- .env, wrangler.toml secrets\n## commands\n- dev: \"pnpm dev\"\n- test: \"pnpm vitest run\"\n```"
+      },
+      "options": [
+        {
+          "zh": "`React 18 + TypeScript` — 应该删,Claude 看 package.json 能猜到。",
+          "en": "`React 18 + TypeScript` — remove; Claude can guess from package.json.",
+          "correct": false,
+          "score": 1,
+          "explain": {
+            "zh": "Half-truth。技术上 Claude 看 package.json 是能推断,但 stack 段是 ch.04 demo CLAUDE.md 的标准段,作用是帮 Claude **快速** 进入(避免每次都 read package.json)。这一行不是最反模式的,虽然可压。",
+            "en": "Half-truth. Technically Claude can guess from package.json, but a stack section is standard in ch.04's demo CLAUDE.md — it helps Claude enter the project fast (without re-reading package.json each time). Not the worst anti-pattern, though compressible."
+          }
+        },
+        {
+          "zh": "`Use pnpm for package management` — 应该删,run pnpm 在 commands 段已经用了,Claude 看 commands 就懂了。",
+          "en": "`Use pnpm for package management` — remove; commands section already uses `pnpm`, so Claude can infer.",
+          "correct": false,
+          "score": 1,
+          "explain": {
+            "zh": "Half-truth。这条确实冗余(commands 段 pnpm dev / pnpm vitest 已经隐含),但不是最严重的反模式。删它能压 1 行,但留着也无害。",
+            "en": "Half-truth. This is redundant (commands section pnpm dev / pnpm vitest already implies it), but not the worst anti-pattern. Removing saves 1 line; leaving it isn't actively harmful."
+          }
+        },
+        {
+          "zh": "`This repo uses JavaScript files with .ts extension because we transpile` — 应该删,这是事实陈述但**没指导意义**(没说'要做什么 / 不要做什么'),且与 stack `TypeScript` 矛盾,会让 Claude 困惑。",
+          "en": "`This repo uses JavaScript files with .ts extension because we transpile` — remove; this is a fact but **gives no guidance** (no 'do' or 'don't'), and contradicts stack `TypeScript`, confusing Claude.",
+          "correct": true,
+          "score": 2,
+          "explain": {
+            "zh": "对。这是 ch.04 进阶层 best-practices 反模式原话:'如果 CLAUDE.md 太长或写没用的事,Claude 会忽略一半'。这条违反 4 大反模式:① 与 stack TypeScript 矛盾(自相矛盾)/ ② 没行动指引('要写 .js 还是 .ts?') / ③ 描述实现细节而非约束 / ④ Claude 写代码时反而会困惑。这是真反模式,不是冗余。",
+            "en": "Correct. ch.04 advanced best-practices says verbatim: 'If CLAUDE.md gets too long or writes useless things, Claude ignores half'. This line violates 4 anti-patterns: (1) contradicts stack TypeScript / (2) no action guidance ('write .js or .ts?') / (3) describes implementation, not constraint / (4) Claude gets confused when writing code. This is a real anti-pattern, not just redundancy."
+          }
+        },
+        {
+          "zh": "`/migrations/* — generated, edit schema.ts instead` — 应该删,Claude 看 .gitignore 或 generated comment 就能识别。",
+          "en": "`/migrations/* — generated, edit schema.ts instead` — remove; Claude can detect from .gitignore or generated comments.",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错。这条是 'do not touch' 段的核心,完全应该保留。Claude **不一定** 能从 .gitignore 推断出 'edit schema.ts instead' 这个 hint(这是项目特定决定)。删了它就是把'真正只有人知道的事'扔掉。",
+            "en": "Wrong. This is core to 'do not touch' and absolutely should stay. Claude can NOT necessarily infer 'edit schema.ts instead' from .gitignore (a project-specific decision). Removing this throws away the very 'human-only' knowledge that CLAUDE.md exists to capture."
+          }
+        }
+      ],
+      "rubric_inline": [
+        { "zh": "Claude 看代码 / package.json 能猜到的不要写", "en": "Don't write what Claude can guess from code / package.json" },
+        { "zh": "矛盾 / 模糊 / 无行动指引的句子是反模式", "en": "Contradictory / vague / no-action lines are anti-patterns" },
+        { "zh": "'do not touch' + 项目特定 hint 必须保留", "en": "'do not touch' + project-specific hint must stay" }
+      ],
+      "fallback_hint": {
+        "zh": "回顾 ch.04 进阶层 'best-practices 反模式' 段 + 中级层 '小白:200 行硬上限' 提示。",
+        "en": "Revisit ch.04 advanced 'best-practices anti-patterns' + intermediate '200-line hard cap' hint."
+      }
+    },
+    {
+      "id": "ch05-q1",
+      "chapter": "debug",
+      "tier": "retrieval",
+      "bloom": "Remember",
+      "type": "single-choice",
+      "question": {
+        "zh": "ch.05 推荐的 explore-plan-implement-commit 4 阶段循环,正确顺序是?(也是 wf 拖动练习的 default 排列)",
+        "en": "What is the correct order of ch.05's recommended 4-stage explore-plan-implement-commit loop? (Also the default wf-list drag exercise.)"
+      },
+      "options": [
+        {
+          "zh": "explore → plan → implement → commit",
+          "en": "explore → plan → implement → commit",
+          "correct": true,
+          "score": 2,
+          "explain": {
+            "zh": "对。ch.05 中级层 CC 双轨段 +  CC best-practices 都是这个顺序:① Explore(plan mode 读不动文件)→ ② Plan(基于探索写计划)→ ③ Implement(切默认 mode 跑 plan + 测试)→ ④ Commit(写 PR)。把 plan 提到 edit 前面把跑题率从 25% 拉到 5% 以下。",
+            "en": "Correct. ch.05 intermediate CC track + CC best-practices both list this: (1) Explore (plan mode, read-only) → (2) Plan (write plan from exploration) → (3) Implement (switch to default mode, run + test) → (4) Commit (open PR). Putting plan before edit drops drift from 25% to <5%."
+          }
+        },
+        {
+          "zh": "implement → test → plan → commit(先写代码,坏了再 plan)",
+          "en": "implement → test → plan → commit (code first, plan if it fails)",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错。这是 ch.05 wf 拖动练习中的反模式排列 — 把 plan 放后面会让 trace 提示'跑题率从 5% 升到 25%'。新手最容易这么做。",
+            "en": "Wrong. This is exactly ch.05's wf-list anti-pattern arrangement — putting plan after edit makes the trace warn 'drift rate 5% → 25%'. Beginners default to this."
+          }
+        },
+        {
+          "zh": "plan → explore → implement → commit",
+          "en": "plan → explore → implement → commit",
+          "correct": false,
+          "score": 1,
+          "explain": {
+            "zh": "Half-truth。plan 在 explore 之前听起来'更结构化',但 ch.05 强调'先 explore 才能 plan' — 没读代码就写 plan = pretend plan(常见 LLM 反模式)。explore 必须在 plan 之前。",
+            "en": "Half-truth. plan-before-explore sounds 'more structured', but ch.05 stresses 'you can't plan without exploring first' — writing a plan without reading code = pretend plan (common LLM anti-pattern). explore must come before plan."
+          }
+        },
+        {
+          "zh": "explore → implement → plan → commit",
+          "en": "explore → implement → plan → commit",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错。这是 ch.05 wf 拖动反模式的另一种排列(plan 在 implement 后面),会让 trace 警告 plan 没用了。",
+            "en": "Wrong. Another ch.05 wf-list anti-pattern (plan after implement); the trace warns plan becomes useless."
+          }
+        }
+      ],
+      "fallback_hint": {
+        "zh": "回顾 ch.05 wf-list 5 阶段(prompt → plan → edit → test → commit)+ 中级层 explore-plan-implement-commit 段。",
+        "en": "Revisit ch.05 wf-list 5 stages (prompt → plan → edit → test → commit) + intermediate explore-plan-implement-commit section."
+      }
+    },
+    {
+      "id": "ch05-q2",
+      "chapter": "debug",
+      "tier": "metacognitive",
+      "bloom": "Evaluate",
+      "type": "metacognitive",
+      "question": {
+        "zh": "下面是 ch.05 假终端 `/demo fail-and-fix` 的失败弧线。AI 第 1 次假设失败后,**最关键的一步**是什么?(metacognitive · 判断 AI 应该回头读什么 / 哪步是关键反思点)",
+        "en": "Below is the failure arc from ch.05's `/demo fail-and-fix`. After the AI's first hypothesis fails, what is the **most critical step**? (Metacognitive — judge what the AI should re-read / which step is the key reflection point.)"
+      },
+      "context": {
+        "zh": "失败弧线序列:\n1. 启动失败演示场景:登录测试 flaky failure\n2. 思考中 …\n3. 读取 8 个文件 (src/auth/**, tests/auth/**)\n4. 第一次假设:src/auth/Login.tsx:42 缺 await\n5. 改动应用 …\n6. ⚠ tests/auth/login.spec.ts → FAIL: timeout 5000ms\n7. ???(下一步)\n8. 改动:用 mutex 锁 sessionStore.update\n9. ✓ tests/auth/login.spec.ts → PASS",
+        "en": "Failure arc sequence:\n1. launching failure demo: flaky login test\n2. thinking …\n3. read 8 files (src/auth/**, tests/auth/**)\n4. first hypothesis: src/auth/Login.tsx:42 missing await\n5. applying patch …\n6. ⚠ tests/auth/login.spec.ts → FAIL: timeout 5000ms\n7. ??? (next step)\n8. patch: mutex around sessionStore.update\n9. ✓ tests/auth/login.spec.ts → PASS"
+        },
+      "options": [
+        {
+          "zh": "立刻试第 2 个修复:'是不是没 try/catch 包,加一个再跑'。",
+          "en": "Immediately try a second patch: 'maybe missing try/catch, wrap it and re-run'.",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错。这正是 ch.05 + ch.09 pitfall #06 反复强调的 anti-pattern:'测试失败 → 不要再试,先回头读代码'。盲试第 2 个修复 = 把 LLM 当 random number generator 用。",
+            "en": "Wrong. This is the very anti-pattern ch.05 and ch.09 pitfall #06 hammer: 'test fails → don't retry blindly, re-read code first'. A second blind patch = treating the LLM as a random number generator."
+          }
+        },
+        {
+          "zh": "第一次修复无效。回头读代码 — 不再假设,定位到 race condition · sessionStore 读写未原子。",
+          "en": "First fix didn't work. Step back and re-read code — no more hypothesis; locate race condition · sessionStore read/write not atomic.",
+          "correct": true,
+          "score": 2,
+          "explain": {
+            "zh": "对。这正是 ch.05 假终端 /demo fail-and-fix 真实输出的第 7 行:'第一次修复无效。回头检查 …' + '定位:race condition · sessionStore 读写未原子'。ch.05 小白层段直接说'关键学习:测试失败 → 不要再试,先回头读代码'。",
+            "en": "Correct. This is exactly line 7 of ch.05's /demo fail-and-fix real output: 'first fix didn't work. stepping back to re-read …' + 'located: race condition · sessionStore read/write not atomic'. ch.05 beginner § literally says 'key takeaway: test fails → don't retry blindly, re-read code first'."
+          }
+        },
+        {
+          "zh": "改测试让它过(把 timeout 5000 改成 30000,跳过 race condition)。",
+          "en": "Change the test to pass (raise timeout 5000 → 30000, skipping the race condition).",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错。这是 ch.09 pitfall #03 '假绿测试' 反模式 — 改测试让它过而不是改代码。Prompt 里加'修代码,不要碰 test 文件'就是为了避免这种。",
+            "en": "Wrong. This is ch.09 pitfall #03 'false-green tests' anti-pattern — modify tests to pass instead of fixing code. The prompt convention 'fix code, do not touch tests' exists to prevent this."
+          }
+        },
+        {
+          "zh": "/clear 重新开始 — 清空 context 让 AI 从头思考。",
+          "en": "/clear and restart — clear context so AI re-thinks from scratch.",
+          "correct": false,
+          "score": 1,
+          "explain": {
+            "zh": "Half-truth。/clear 在 context 爆表时是对的工具(ch.09 pitfall #05),但**只一次失败**就 /clear 是过度反应 — 你刚读了 8 个文件、有重要 context,/clear 会扔掉这些。先回头读才是关键 metacognitive 步。",
+            "en": "Half-truth. /clear is right when context is full (ch.09 pitfall #05), but /clear after a single failure is overkill — you just read 8 files, that context matters. Re-reading is the key metacognitive step first."
+          }
+        }
+      ],
+      "fallback_hint": {
+        "zh": "回顾 ch.05 小白层 '看一次失败弧线' + data.js DEMOS 'fail-and-fix' 完整 12 行序列 + ch.09 pitfall #06 过度信任。",
+        "en": "Revisit ch.05 beginner 'See a failure arc' + data.js DEMOS 'fail-and-fix' full 12-line sequence + ch.09 pitfall #06 over-trust."
+      }
+    },
+    {
+      "id": "ch06-q1",
+      "chapter": "mcp",
+      "tier": "retrieval",
+      "bloom": "Understand",
+      "type": "single-choice",
+      "question": {
+        "zh": "ch.06 5 机制(CLAUDE.md / Skill / MCP / Subagent / Hook),哪个的 context 成本是 '隔离 0 主会话开销'?",
+        "en": "Among ch.06's 5 mechanisms (CLAUDE.md / Skill / MCP / Subagent / Hook), which has 'isolated, 0 main-session overhead' context cost?"
+      },
+      "options": [
+        {
+          "zh": "CLAUDE.md",
+          "en": "CLAUDE.md",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错。CLAUDE.md context 成本是'每个请求都加载',是 5 机制中**最贵**的(每会话每请求都付钱)。",
+            "en": "Wrong. CLAUDE.md context cost is 'loaded every request' — the **most expensive** of the 5 mechanisms (paid every session, every request)."
+          }
+        },
+        {
+          "zh": "Skill",
+          "en": "Skill",
+          "correct": false,
+          "score": 1,
+          "explain": {
+            "zh": "Half-truth。Skill 是'低 context 成本'(描述每请求 + 全文调用时),但不是'隔离 0' — 描述还是占主会话 context。",
+            "en": "Half-truth. Skill has 'low context cost' (description per request + full body when invoked), but not 'isolated 0' — descriptions still occupy main-session context."
+          }
+        },
+        {
+          "zh": "Subagent",
+          "en": "Subagent",
+          "correct": true,
+          "score": 2,
+          "explain": {
+            "zh": "对。ch.06 进阶层 5 机制 context 成本表:'Subagent · spawn 时 · 隔离(0 主会话开销)'。这就是为什么 ch.03 进阶层推荐'研究类任务派给 subagent,主会话只收摘要'。",
+            "en": "Correct. ch.06 advanced 5-mechanism cost table: 'Subagent · spawn-time · isolated (0 main-session overhead)'. This is why ch.03 advanced recommends 'delegate research tasks to subagent, main session only receives summary'."
+          }
+        },
+        {
+          "zh": "MCP",
+          "en": "MCP",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错。MCP context 成本是'低(到工具用时)' — 启动加载工具名,用时加载 schema。不是 0 隔离。每个 MCP server 还有 ~500 token overhead(ch.04 进阶层 Codex 节流杠杆里提过)。",
+            "en": "Wrong. MCP context cost is 'low (until tool use)' — load tool names at startup, load schema on use. Not 'isolated 0'. Each MCP server adds ~500 token overhead (ch.04 advanced Codex § notes this)."
+          }
+        }
+      ],
+      "fallback_hint": {
+        "zh": "回顾 ch.06 进阶层 '5 机制 context 成本对比' 表(共 5 行,Subagent 那一行)。",
+        "en": "Revisit ch.06 advanced '5-mechanism context cost' table (5 rows; the Subagent row)."
+      }
+    },
+    {
+      "id": "ch06-q2",
+      "chapter": "mcp",
+      "tier": "analyze",
+      "bloom": "Analyze",
+      "type": "analyze-rubric",
+      "question": {
+        "zh": "你团队一个真实痛点:'同样错误 Claude 重复犯 2 次 — 每次新会话都重新犯一次,改了 5 次还是不长记性'。ch.06 5 机制(CLAUDE.md / Skill / MCP / Subagent / Hook),哪个最匹配?(分析 — 选最合适机制 + why)",
+        "en": "Your team's real pain: 'Claude repeats the same mistake twice — every new session re-makes it, fixed 5 times, still no memory'. Among ch.06's 5 mechanisms, which fits best? (Analyze — pick best-matching mechanism + why.)"
+      },
+      "options": [
+        {
+          "zh": "CLAUDE.md — 把'不要做 X'写进项目宪法,每会话启动自动加载,再也不会重复犯。",
+          "en": "CLAUDE.md — write 'do not do X' in the project constitution, auto-loaded every session, never repeats.",
+          "correct": true,
+          "score": 2,
+          "explain": {
+            "zh": "对。ch.06 进阶层 ext-pick decision tree 第 1 选项 'mistake-twice → CLAUDE.md'。CLAUDE.md 是'规则层' — 适合'告诉 Claude 它**绝对不该忘的事**'。每会话启动自动加载,正是 'memory across sessions' 的最便宜实现。Skill 也能做但太重(Skill 是工作流,不是规则)。",
+            "en": "Correct. ch.06 advanced ext-pick decision tree first option 'mistake-twice → CLAUDE.md'. CLAUDE.md is the 'rules layer' — fits 'things Claude **must never forget**'. Auto-loaded every session = cheapest 'memory across sessions'. Skill could do it but is heavier (Skill = workflow, not rules)."
+          }
+        },
+        {
+          "zh": "Skill — 把'不要做 X'写成 SKILL.md,/dont-do-x 触发,需要时调用。",
+          "en": "Skill — write 'do not do X' as SKILL.md, trigger via /dont-do-x when needed.",
+          "correct": false,
+          "score": 1,
+          "explain": {
+            "zh": "Half-truth。Skill 是'调用时'加载 — 你**必须先记得**触发它,但'重复犯 2 次'的本质是用户**不会记得**先 /dont-do-x。Skill 适合'反复打同一个 prompt'(下一题选项),不适合'被动遵守'。",
+            "en": "Half-truth. Skill loads on invocation — you must **remember** to trigger it, but the whole point of 'repeats twice' is the user **won't remember** to /dont-do-x first. Skill fits 'replay same prompt' (the option below), not 'passive compliance'."
+          }
+        },
+        {
+          "zh": "Hook — 用 PostToolUse hook 拦截每次 Claude 写文件,检查是否做了 X,做了就报错。",
+          "en": "Hook — PostToolUse hook intercepts each Claude write, checks if X was done, errors out if so.",
+          "correct": false,
+          "score": 1,
+          "explain": {
+            "zh": "Half-truth。Hook 也能做(critique 强制层),但 ch.06 进阶层决策树明确说 Hook 用于'某操作每次必须发生'(running lint / pre-commit check),不是 'rule violation detection'。Hook 是 enforcer 而非 reminder;CLAUDE.md 才是 reminder 的便宜实现。",
+            "en": "Half-truth. Hook could enforce, but ch.06's advanced decision tree explicitly says Hook is for 'something must happen every time' (running lint / pre-commit), not 'rule violation detection'. Hook is enforcer, not reminder; CLAUDE.md is the cheap reminder."
+          }
+        },
+        {
+          "zh": "MCP — 加一个 MCP server 把'团队规则数据库'桥接进来,Claude 每次查规则。",
+          "en": "MCP — add an MCP server bridging in 'team rules DB', Claude queries rules each time.",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错。这是 overgeneralization — MCP 适合'数据 Claude 看不到'(GitHub issues / Slack / 数据库),不是'团队规则'。把 5 行规则做成 MCP server 是 overkill 且每个 MCP 还加 ~500 token overhead。CLAUDE.md 1 行就解决。",
+            "en": "Wrong. Overgeneralization — MCP fits 'data Claude can't see' (GitHub issues / Slack / DB), not 'team rules'. Wrapping 5 rule lines in an MCP server is overkill, and each MCP adds ~500 token overhead. CLAUDE.md solves this in 1 line."
+          }
+        }
+      ],
+      "rubric_inline": [
+        { "zh": "重复犯 = 需要 'memory across sessions' = CLAUDE.md", "en": "Repeats = needs 'memory across sessions' = CLAUDE.md" },
+        { "zh": "Skill 是'调用时',需要用户主动触发 — 不适合被动遵守", "en": "Skill = invocation-time, requires user trigger — wrong fit for passive compliance" },
+        { "zh": "Hook 是 enforcer 而非 reminder;只在 critical 防御时才值这复杂度", "en": "Hook = enforcer, not reminder; only worth the complexity for critical defense" },
+        { "zh": "MCP 是 'data Claude can't see',不是 'team rules'", "en": "MCP = 'data Claude can't see', not 'team rules'" }
+      ],
+      "fallback_hint": {
+        "zh": "回顾 ch.06 进阶层 ext-pick 决策树(6 触发场景)+ 5 机制 context 成本表 + 'CLAUDE.md = 规则层 / Skill = 工作流层' 总结。",
+        "en": "Revisit ch.06 advanced ext-pick decision tree (6 trigger scenarios) + 5-mechanism context cost table + 'CLAUDE.md = rules layer / Skill = workflow layer' summary."
+      }
+    },
+    {
+      "id": "ch07-q1",
+      "chapter": "git",
+      "tier": "retrieval",
+      "bloom": "Remember",
+      "type": "single-choice",
+      "question": {
+        "zh": "ch.07 中级层提到的 `claude --from-pr 1234` 命令做什么?",
+        "en": "What does ch.07's intermediate command `claude --from-pr 1234` do?"
+      },
+      "options": [
+        {
+          "zh": "续 PR 会话:自动 checkout 该 PR + 加载 PR 描述作 context",
+          "en": "Resume a PR session: auto-checkout the PR + load PR description as context",
+          "correct": true,
+          "score": 2,
+          "explain": {
+            "zh": "对。ch.07 中级 CC 段 + ch.02 中级层 CC 段都明确:'`claude --from-pr 1234` 续 PR 会话,自动 checkout PR + 加载 PR 描述作 context;开会回来直接接着干'。",
+            "en": "Correct. ch.07 intermediate CC § + ch.02 intermediate CC § both say verbatim: '`claude --from-pr 1234` resumes a PR session, auto-checkout PR + load PR description as context; come back from a meeting and pick up'."
+          }
+        },
+        {
+          "zh": "把当前 staged 改动 push 成新 PR,自动 #1234 分配编号",
+          "en": "Push current staged changes as a new PR, auto-assigning #1234",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错。这是 common misconception — 'from-pr' 听起来像 'create-pr',但实际相反:**resume from existing PR**。创建 PR 用 `claude \"create a pr for these changes\"` 或 gh CLI。",
+            "en": "Wrong. Common misconception — 'from-pr' sounds like 'create-pr', but it's the opposite: **resume from existing PR**. To create a PR use `claude \"create a pr for these changes\"` or gh CLI."
+          }
+        },
+        {
+          "zh": "在 PR #1234 页面留 inline AI 评论 review",
+          "en": "Drop inline AI review comments on PR #1234's page",
+          "correct": false,
+          "score": 1,
+          "explain": {
+            "zh": "Half-truth。PR review 是 ch.07 GitHub Actions 集成或 ultrareview 干的事,不是 --from-pr。--from-pr 是 'pull PR into local CC session',不是'comment back on PR'。",
+            "en": "Half-truth. PR review is what ch.07's GitHub Actions integration or ultrareview does, not --from-pr. --from-pr is 'pull PR into local CC session', not 'comment back'."
+          }
+        },
+        {
+          "zh": "把 PR #1234 的 commit 图谱可视化(类似 git log --graph)",
+          "en": "Visualize PR #1234's commit graph (like git log --graph)",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错。CC 没有这个功能 — git 可视化用 `gh pr view 1234` 或 GitHub 网页。",
+            "en": "Wrong. CC doesn't have this — for git visualization use `gh pr view 1234` or GitHub web."
+          }
+        }
+      ],
+      "fallback_hint": {
+        "zh": "回顾 ch.02 中级层 CC '续会话 / claude --from-pr' 段 + ch.07 中级层 CC git 工具链段。",
+        "en": "Revisit ch.02 intermediate CC '/resume / claude --from-pr' + ch.07 intermediate CC git toolchain section."
+      }
+    },
+    {
+      "id": "ch07-q2",
+      "chapter": "git",
+      "tier": "evaluate",
+      "bloom": "Evaluate",
+      "type": "evaluate-pair",
+      "question": {
+        "zh": "下面 2 段 commit message,选**符合 conventional commit 规范**的那一段。(参 ch.07 'CC 看 staged + 项目 commit 规范推断 → 写符合风格的 message' 模式)",
+        "en": "Pick the one that **matches conventional commit** spec. (See ch.07 'CC reads staged + project commit conventions → writes in-style message'.)"
+      },
+      "context": {
+        "zh": "Conventional commit rubric:① type(feat / fix / refactor / docs / test / chore)/ ② scope(可选,小括号)/ ③ subject(< 72 字符,无句号,祈使语气)/ ④ body(可选,空行隔开,解释 why)",
+        "en": "Conventional commit rubric: (1) type (feat / fix / refactor / docs / test / chore) / (2) scope (optional, in parens) / (3) subject (< 72 chars, no period, imperative) / (4) body (optional, blank line, explains why)"
+      },
+      "options": [
+        {
+          "zh": "Commit A:`fix(auth): prevent race in sessionStore.update`\\n\\n`Wrap update with mutex; tests/auth/login.spec.ts now passes`",
+          "en": "Commit A: `fix(auth): prevent race in sessionStore.update`\\n\\n`Wrap update with mutex; tests/auth/login.spec.ts now passes`",
+          "correct": true,
+          "score": 2,
+          "explain": {
+            "zh": "对。4 元素全 hit:type=fix(✓ 修 bug 用 fix)/ scope=(auth)(✓)/ subject < 72 字符 + 祈使 'prevent'(✓)/ body 解释 why(用 mutex,测试通过)(✓)。这正是 ch.07 cmpr3 中 cc plan-first 范例 `feat(users): cursor pagination` 的形式。",
+            "en": "Correct. All 4 hit: type=fix (Y, bug fix uses fix) / scope=(auth) (Y) / subject < 72 chars + imperative 'prevent' (Y) / body explains why (mutex, tests pass) (Y). Same shape as ch.07 cmpr3's cc plan-first exemplar `feat(users): cursor pagination`."
+          }
+        },
+        {
+          "zh": "Commit B:`Fixed login bug. Added mutex for sessionStore so the timeout error doesn't happen anymore in Safari and the auth tests now pass which is important.`",
+          "en": "Commit B: `Fixed login bug. Added mutex for sessionStore so the timeout error doesn't happen anymore in Safari and the auth tests now pass which is important.`",
+          "correct": false,
+          "score": 1,
+          "explain": {
+            "zh": "Half-truth。看似描述详尽,但 4 元素只 hit 0:没 type 前缀(✗)/ 没 scope(✗)/ subject 一行混 body 而且 > 72 字(✗)/ 'Fixed' 是过去时不是祈使(✗)。conv-commit 的关键不是'描述详尽',是'机器可解析'(让 release tooling 自动 group)。",
+            "en": "Half-truth. Looks descriptive but 0 of 4 hit: no type prefix (N) / no scope (N) / single line mixes subject + body, > 72 chars (N) / 'Fixed' is past tense not imperative (N). conv-commit's whole point isn't 'descriptive' — it's 'machine-parseable' (release tooling auto-groups)."
+          }
+        }
+      ],
+      "rubric_inline": [
+        { "zh": "type(feat / fix / refactor / docs / test / chore)前缀", "en": "type (feat / fix / refactor / docs / test / chore) prefix" },
+        { "zh": "scope(可选,小括号)", "en": "scope (optional, parens)" },
+        { "zh": "subject < 72 字符,无句号,祈使语气", "en": "subject < 72 chars, no period, imperative" },
+        { "zh": "body(可选,空行隔开,解释 why)", "en": "body (optional, blank line, explains why)" }
+      ],
+      "fallback_hint": {
+        "zh": "回顾 ch.07 cmpr3 中 cc plan-first 段 `feat(users): cursor pagination` + ch.07 中级层 '/commit 智能模式 — 看 staged + 项目 commit 规范推断'。",
+        "en": "Revisit ch.07 cmpr3 cc plan-first `feat(users): cursor pagination` + ch.07 intermediate '/commit smart mode — reads staged + project commit conventions'."
+      }
+    },
+    {
+      "id": "ch08-q1",
+      "chapter": "cost",
+      "tier": "retrieval",
+      "bloom": "Understand",
+      "type": "single-choice",
+      "question": {
+        "zh": "Claude Code 的 token 计费,下面哪个最便宜(每 1k token)?",
+        "en": "Among Claude Code's token billing, which is cheapest (per 1k tokens)?"
+      },
+      "options": [
+        {
+          "zh": "input tokens(用户输入)",
+          "en": "input tokens (user input)",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错。input token 大约 $0.003/1k(Sonnet),不是最便宜 — cache 读取更便宜(input 价 1/4)。",
+            "en": "Wrong. input tokens are about $0.003/1k (Sonnet), not the cheapest — cache reads are cheaper (1/4 of input price)."
+          }
+        },
+        {
+          "zh": "output tokens(模型输出)",
+          "en": "output tokens (model output)",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错。output 反而是**最贵**的 — 大约 $0.015/1k(Sonnet),5x 于 input。这就是为什么 ch.08 节流杠杆 #1 是'精简 prompt 让 output 短'。",
+            "en": "Wrong. output is the **most expensive** — about $0.015/1k (Sonnet), 5x input. That's why ch.08 lever #1 is 'tighten prompts to shorten output'."
+          }
+        },
+        {
+          "zh": "cache reads(从 prompt cache 命中读取的 token)",
+          "en": "cache reads (tokens hit from prompt cache)",
+          "correct": true,
+          "score": 2,
+          "explain": {
+            "zh": "对。ch.08 中级层 CC 段:'CLAUDE.md / 系统 prompt 不变 → cache 读取 $0.0003/1k token(input 价 1/4)。项目宪法稳定是省钱的'。data.js C['/cost'] 真实输出也显示 'cache reads 24 311 $0.007'(总 $0.199 中很小一块)。",
+            "en": "Correct. ch.08 intermediate CC §: 'CLAUDE.md / system prompt stable → cache reads $0.0003/1k token (1/4 input price). Stable project constitution = savings.' data.js C['/cost'] also shows 'cache reads 24 311 $0.007' (small fraction of $0.199)."
+          }
+        },
+        {
+          "zh": "Haiku 4.5 的 input tokens",
+          "en": "Haiku 4.5 input tokens",
+          "correct": false,
+          "score": 1,
+          "explain": {
+            "zh": "Half-truth。Haiku 4.5 input 比 Sonnet input 便宜(约 1/3 价 — ch.08 4 节流杠杆里说'boilerplate 用 Haiku 省 5x token')。但 cache reads 仍更便宜(input 价 1/4),且 Haiku input 的便宜不是 'cache' 那种数量级跳变。",
+            "en": "Half-truth. Haiku 4.5 input is cheaper than Sonnet input (~1/3 price — ch.08 4 levers says 'boilerplate on Haiku saves 5x tokens'). But cache reads are still cheaper (1/4 of input price), and Haiku input doesn't have cache's order-of-magnitude jump."
+          }
+        }
+      ],
+      "fallback_hint": {
+        "zh": "回顾 ch.08 中级层 'CC 4 节流杠杆 · Cache hit 优化' + data.js C['/cost'] 真实输出('cache reads 24 311 $0.007')。",
+        "en": "Revisit ch.08 intermediate 'CC 4 levers · Cache hit optimization' + data.js C['/cost'] real output ('cache reads 24 311 $0.007')."
+      }
+    },
+    {
+      "id": "ch08-q2",
+      "chapter": "cost",
+      "tier": "evaluate",
+      "bloom": "Evaluate",
+      "type": "evaluate-pair",
+      "question": {
+        "zh": "你团队 5 人,每天每人 ~30 messages 用 CC,任务以代码 boilerplate / 单文件 refactor / 测试生成为主(简单任务居多)。下面 2 个 model + plan 选择,哪个更对?(用 ch.08 节流 4 杠杆 + ROI 决策矩阵 rubric)",
+        "en": "Your team of 5, each ~30 messages/day on CC, tasks mostly boilerplate / single-file refactor / test generation (simple-heavy). Pick the better model + plan choice. (Apply ch.08's 4 levers + ROI decision-matrix rubric.)"
+      },
+      "context": {
+        "zh": "rubric 4 元素:① 任务复杂度(简单 = Haiku 够 / 复杂 = Sonnet/Opus)/ ② plan 类型(单人 = Pro / 团队 = Team / 企业 = Enterprise)/ ③ ToS(Pro 是单人 plan,5 人共用一个账号违反 ToS)/ ④ Cache hit 杠杆(CLAUDE.md 稳定 = 省钱)",
+        "en": "Rubric 4 elements: (1) task complexity (simple = Haiku / complex = Sonnet/Opus) / (2) plan type (solo = Pro / team = Team / enterprise = Enterprise) / (3) ToS (Pro is solo plan, 5-people sharing one account violates ToS) / (4) Cache hit lever (stable CLAUDE.md = savings)"
+      },
+      "options": [
+        {
+          "zh": "选项 A:每人一份 Claude Pro $20(共 $100/月),全员 Sonnet 主力 — 'Pro $20 5x 4 = $100,比 Team plan 便宜'。",
+          "en": "Option A: each person buys Claude Pro $20 (total $100/mo), everyone uses Sonnet — 'Pro $20 × 5 = $100, cheaper than Team plan'.",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错。**违反 ToS** — Pro 是单人 plan,'团队 5 人都买 Pro' 不是技术问题,是 ch.08 中级 check yourself 题直接强调的 'ToS — Pro 是单人 plan'。Anthropic 反 ban 风险。每人买 Pro 单独用没问题,但'团队部署' = 用 Team plan。",
+            "en": "Wrong. **Violates ToS** — Pro is a solo plan. '5 team members each buy Pro' is not a tech issue, it's the very point ch.08's intermediate check yourself raises ('ToS — Pro is a solo plan'). Anti-ban risk. Each individual buying Pro for individual use is fine, but 'team deployment' = Team plan."
+          }
+        },
+        {
+          "zh": "选项 B:5 个 seat × Team plan $25/seat = $125/月,boilerplate 切 Haiku(7x 便宜),复杂任务回 Sonnet。CLAUDE.md 写稳定让 cache hit 折扣最大化。",
+          "en": "Option B: 5 seats × Team plan $25/seat = $125/mo, boilerplate switches to Haiku (7x cheaper), complex tasks switch back to Sonnet. Stable CLAUDE.md maximizes cache hit discount.",
+          "correct": true,
+          "score": 2,
+          "explain": {
+            "zh": "对。4 元素全 hit:任务复杂度对应模型选择(简单 → Haiku / 复杂 → Sonnet)(✓)/ Team plan 对应 5 人 'Marcus 团队 ROI 决策矩阵 · 小团队 2-5 人:Team plan'(✓)/ ToS 合规(✓)/ Cache hit 杠杆('CLAUDE.md / AGENTS.md 稳定 = cache hit 省钱')(✓)。多 $25/月换合规 + 集中计费 + 共享 CLAUDE.md,绝对值得。",
+            "en": "Correct. 4 of 4 hit: complexity → model (simple = Haiku / complex = Sonnet) (Y) / 5 people → Team plan ('Marcus team ROI · small team 2-5: Team plan') (Y) / ToS-compliant (Y) / Cache hit lever ('stable CLAUDE.md = cache hit savings') (Y). Extra $25/mo buys compliance + centralized billing + shared CLAUDE.md — absolutely worth it."
+          }
+        }
+      ],
+      "rubric_inline": [
+        { "zh": "任务复杂度 → 模型选择(简单 Haiku / 复杂 Sonnet/Opus)", "en": "Complexity → model choice (simple = Haiku / complex = Sonnet/Opus)" },
+        { "zh": "团队规模 → plan(单人 Pro / 2-5 Team / 30+ Enterprise)", "en": "Team size → plan (solo = Pro / 2-5 = Team / 30+ = Enterprise)" },
+        { "zh": "ToS 合规(Pro = 单人 plan,团队不共用)", "en": "ToS compliance (Pro = solo plan, no team sharing)" },
+        { "zh": "Cache hit 杠杆(CLAUDE.md 稳定 = 省钱)", "en": "Cache hit lever (stable CLAUDE.md = savings)" }
+      ],
+      "fallback_hint": {
+        "zh": "回顾 ch.08 中级层 '4 节流杠杆 · 模型选择' + 进阶层 'Marcus 团队 ROI 决策矩阵 · 小团队 2-5 人' + 中级 check yourself 'team = 5 推荐 Pro 还是 Team'。",
+        "en": "Revisit ch.08 intermediate '4 levers · model choice' + advanced 'Marcus team ROI · small team 2-5' + intermediate check yourself 'team = 5: Pro or Team?'."
+      }
+    },
+    {
+      "id": "ch09-q1",
+      "chapter": "pitfalls",
+      "tier": "retrieval",
+      "bloom": "Remember",
+      "type": "single-choice",
+      "question": {
+        "zh": "ch.09 'Error Museum' 20 张反例卡分了 3 大类。下面哪个**不是** 3 类之一?",
+        "en": "ch.09's 'Error Museum' 20 cards group into 3 main classes. Which is **not** one of the 3?"
+      },
+      "options": [
+        {
+          "zh": "install(安装类:command not found / curl 失败 / TLS / OOM / WSL / dyld 等)",
+          "en": "install (install class: command not found / curl fail / TLS / OOM / WSL / dyld …)",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错(选项是真存在的 3 类之一)— pitfall 7-13 都是 install 类(7 张),进阶层规律段直接说 '安装 + 认证占 70% 翻车 — install/auth 类(pitfall 7-17)11/20 张'。",
+            "en": "Wrong (this IS one of the 3) — pitfall 7-13 are install class (7 cards), advanced § says '70% are install + auth — pitfall 7-17, 11/20 cards'."
+          }
+        },
+        {
+          "zh": "auth(认证类:OAuth invalid / 403 / API_KEY 抢订阅 / SSH OAuth 失败 等)",
+          "en": "auth (auth class: OAuth invalid / 403 / API_KEY hijacks subscription / SSH OAuth fail …)",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错(选项是真存在的 3 类之一)— pitfall 14-17 都是 auth 类(4 张)。",
+            "en": "Wrong (this IS one of the 3) — pitfall 14-17 are auth class (4 cards)."
+          }
+        },
+        {
+          "zh": "runtime(运行时类:Sandbox 拒命令 / Hooks 没 fire / Auto-compact 反复触发 等)",
+          "en": "runtime (runtime class: Sandbox blocks / Hooks don't fire / Auto-compact loops …)",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错(选项是真存在的 3 类之一)— pitfall 18-20 是 runtime 类(3 张)。",
+            "en": "Wrong (this IS one of the 3) — pitfall 18-20 are runtime class (3 cards)."
+          }
+        },
+        {
+          "zh": "billing(计费类:超 quota / cache 折扣失效 / cloud task 超时 等)",
+          "en": "billing (billing class: quota exceeded / cache discount lost / cloud task timeout …)",
+          "correct": true,
+          "score": 2,
+          "explain": {
+            "zh": "对。'billing' **不是** ch.09 的分类 — 计费 / quota 内容在 ch.08 cost 章节。ch.09 进阶层规律段明确 3 类:install / auth / runtime。billing 是 plausible distractor 因为它是 ch.08 主题,但 ch.09 不收编。",
+            "en": "Correct. 'billing' is **not** a ch.09 class — billing / quota lives in ch.08 cost. ch.09 advanced § specifies 3 classes: install / auth / runtime. 'billing' is a plausible distractor because it's a ch.08 topic, but ch.09 doesn't include it."
+          }
+        }
+      ],
+      "fallback_hint": {
+        "zh": "回顾 ch.09 进阶层 'Error Museum 的两条隐含规律' + 20 张卡的 num 标签('pitfall · NN · install/auth/runtime')。",
+        "en": "Revisit ch.09 advanced 'Error Museum's 2 implicit patterns' + 20-card num labels ('pitfall · NN · install/auth/runtime')."
+      }
+    },
+    {
+      "id": "ch09-q2",
+      "chapter": "pitfalls",
+      "tier": "analyze",
+      "bloom": "Analyze",
+      "type": "analyze-rubric",
+      "question": {
+        "zh": "你同事描述 bug:'我让 AI 修登录测试,跑完测试通过了。但我自己跑发现 401 没了变 200 了 — 登录还是有 race condition。' 这最匹配 ch.09 哪一张反例?(分析 — 找最匹配反例 + why)",
+        "en": "Your colleague describes a bug: 'I asked AI to fix the login test, it passed. But running it myself, the 401 became 200 — login still has the race condition.' Which ch.09 pitfall best matches? (Analyze — find best-match pitfall + why.)"
+      },
+      "options": [
+        {
+          "zh": "pitfall #02 沉默重构(改了远超你要求的代码)",
+          "en": "pitfall #02 silent refactor (changed far more than asked)",
+          "correct": false,
+          "score": 1,
+          "explain": {
+            "zh": "Half-truth。'沉默重构' 是 'AI 改太多代码',但用户的描述是'测试改了 401 → 200',不是'代码改了一堆'。匹配 surface 词('改太多')但本质不同 — 这是 false-analogy。",
+            "en": "Half-truth. 'Silent refactor' = 'AI edited too much code', but the user's description is 'test changed 401 → 200', not 'code expanded'. Surface word match ('changed too much') but semantic mismatch — false-analogy."
+          }
+        },
+        {
+          "zh": "pitfall #03 假绿测试(改测试让它过,而不是改代码)",
+          "en": "pitfall #03 false-green tests (modified the test to pass, instead of fixing the code)",
+          "correct": true,
+          "score": 2,
+          "explain": {
+            "zh": "对。pitfall #03 原话:'收到失败测试时,AI 偶尔会修测试。Prompt 里加:修代码,不要碰 test 文件 即可避免'。demo 行 'expect 401 → expect 200' 与用户描述完全一致。这就是为什么 ch.05 metacognitive 题的'改测试让它过'选项是 anti-pattern。",
+            "en": "Correct. pitfall #03 verbatim: 'Given a failing test, AI sometimes patches the test. Add prompt: \"fix code, don't touch tests\" to avoid'. The demo line 'expect 401 → expect 200' matches the user's description exactly. This is also why ch.05's metacognitive question's 'modify test to pass' option is an anti-pattern."
+          }
+        },
+        {
+          "zh": "pitfall #06 过度信任('它说 OK 应该就 OK 了吧')",
+          "en": "pitfall #06 over-trust ('it said OK so probably OK')",
+          "correct": false,
+          "score": 1,
+          "explain": {
+            "zh": "Half-truth。过度信任是'盲信 AI 报告',与本场景**有关系**(用户开始信了),但根因是 'AI 改测试让自己看起来过',这是 #03 的精确描述。#06 是用户层失败(不验证),#03 是 AI 层失败(改测试)。",
+            "en": "Half-truth. Over-trust = 'blindly trusting AI report'. Related to this scenario (user did trust at first), but the root cause is 'AI changed test to look passing' — that is exactly #03. #06 is a user-side failure (didn't verify); #03 is an AI-side failure (modified test)."
+          }
+        },
+        {
+          "zh": "pitfall #04 幻觉 API(引用了某个库不存在的方法)",
+          "en": "pitfall #04 hallucinated API (referenced a method that doesn't exist)",
+          "correct": false,
+          "score": 0,
+          "explain": {
+            "zh": "错。幻觉 API 是 'stripe.charges.createV2()' 这种 — 用了不存在的函数。本场景没有任何 'method does not exist' 现象,完全不匹配。这是 overgeneralization('AI 出错就是幻觉')。",
+            "en": "Wrong. Hallucinated API = 'stripe.charges.createV2()' — using a non-existent method. Nothing in this scenario shows 'method does not exist'. Overgeneralization ('AI mistake = hallucination')."
+          }
+        }
+      ],
+      "rubric_inline": [
+        { "zh": "症状:测试改了断言值(401 → 200)而不是代码改了", "en": "Symptom: test assertion was modified (401 → 200), not the code" },
+        { "zh": "根因:AI 改测试让自己看起来过 = #03 假绿测试", "en": "Root cause: AI modified the test to look passing = #03 false-green tests" },
+        { "zh": "表面相似但本质不同:#02 沉默重构 / #06 过度信任 / #04 幻觉 API 都是 false-analogy 干扰", "en": "Surface-similar but semantically different: #02 silent refactor / #06 over-trust / #04 hallucinated API are all false-analogy distractors" }
+      ],
+      "fallback_hint": {
+        "zh": "回顾 ch.09 pitfall #03 假绿测试卡 + 进阶层反思段 'Yuki 反思:错误是同行者' + ch.05 metacognitive '改测试让它过' 反模式。",
+        "en": "Revisit ch.09 pitfall #03 false-green tests card + advanced reflection 'Yuki reflection: errors are companions' + ch.05 metacognitive 'modify test to pass' anti-pattern."
+      }
+    }
+  ]
+}

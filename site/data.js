@@ -142,7 +142,13 @@ window.TERM_COMMANDS = (function(){
     { kind:'out', text:'  /diff       — show pending edits' },
     { kind:'out', text:'  /commit     — commit pending edits with a message' },
     { kind:'out', text:'  /exit       — leave the session' },
-    { kind:'out', text:'Tip: try “refactor utils.ts to use async/await”' },
+    { kind:'out', text:'· 2026 Q2 additions:' },
+    { kind:'out', text:'  /teleport   — jump to a specific session state' },
+    { kind:'out', text:'  /from-pr    — load PR context (claude --from-pr 1234)' },
+    { kind:'out', text:'  /worktree   — parallel session in a git worktree' },
+    { kind:'out', text:'  /review     — same-session code review' },
+    { kind:'out', text:'  /powerup    — interactive lessons demo' },
+    { kind:'out', text:'Tip: chain commands with && or ; (e.g. /init && /cost)' },
   ] : [
     { kind:'out', text:'可用的斜杠命令：' },
     { kind:'out', text:'  /help       — 列出命令' },
@@ -154,7 +160,13 @@ window.TERM_COMMANDS = (function(){
     { kind:'out', text:'  /diff       — 查看待应用的修改' },
     { kind:'out', text:'  /commit     — 提交修改并写 commit message' },
     { kind:'out', text:'  /exit       — 退出当前会话' },
-    { kind:'out', text:'提示：试试输入 "重构 utils.ts，改用 async/await"' },
+    { kind:'out', text:'· 2026 Q2 新增:' },
+    { kind:'out', text:'  /teleport   — 跳到某个会话状态' },
+    { kind:'out', text:'  /from-pr    — 载入 PR 上下文 (claude --from-pr 1234)' },
+    { kind:'out', text:'  /worktree   — 在 git worktree 里并行会话' },
+    { kind:'out', text:'  /review     — 同会话内做代码 review' },
+    { kind:'out', text:'  /powerup    — interactive lessons 演示' },
+    { kind:'out', text:'提示：用 && 或 ; 串命令(如 /init && /cost)' },
   ];
 
   C['/init'] = (_, lang) => lang === 'en' ? [
@@ -278,6 +290,159 @@ window.TERM_COMMANDS = (function(){
       : `未知演示场景:${id}。试试 /demo 列出。`
     }];
     return (d[lang] || d.zh).slice();
+  };
+
+  // ── R9 Phase E B5 · 2026 Q2 5 个新命令(zh + en)
+  // 各命令输出参照真实 CLI 体感:阶段化 out + ok 收尾,失败用 warn
+
+  C['/teleport'] = (a, lang) => {
+    const arg = (a||'').trim();
+    if (!arg) return lang==='en' ? [
+      { kind:'out',  text:'Usage: /teleport <session-id> · or /teleport list' },
+      { kind:'out',  text:'  recent: 4f2a-prompt · b919-plan · c2d1-edit · 7e3b-test' },
+      { kind:'out',  text:'Tip: /teleport b919-plan jumps back before the file edit.' },
+    ] : [
+      { kind:'out',  text:'用法:/teleport <session-id> 或 /teleport list' },
+      { kind:'out',  text:'  最近:4f2a-prompt · b919-plan · c2d1-edit · 7e3b-test' },
+      { kind:'out',  text:'提示:/teleport b919-plan 把状态回退到改文件之前。' },
+    ];
+    if (arg === 'list') return lang==='en' ? [
+      { kind:'out', text:'session checkpoints (most recent first):' },
+      { kind:'out', text:'  · 7e3b-test     14:39  ran auth.spec.ts (PASS)' },
+      { kind:'out', text:'  · c2d1-edit     14:36  applied Login.tsx patch' },
+      { kind:'out', text:'  · b919-plan     14:32  produced 4-step plan' },
+      { kind:'out', text:'  · 4f2a-prompt   14:30  initial task brief' },
+    ] : [
+      { kind:'out', text:'会话检查点(最近的在最上):' },
+      { kind:'out', text:'  · 7e3b-test     14:39  跑 auth.spec.ts(PASS)' },
+      { kind:'out', text:'  · c2d1-edit     14:36  应用 Login.tsx 补丁' },
+      { kind:'out', text:'  · b919-plan     14:32  产出 4 步计划' },
+      { kind:'out', text:'  · 4f2a-prompt   14:30  初始任务描述' },
+    ];
+    return lang==='en' ? [
+      { kind:'out', text:'· seeking checkpoint ' + arg + ' …' },
+      { kind:'out', text:'  rolling back 3 file edits (in-memory only · git untouched)' },
+      { kind:'out', text:'  context shrunk: 18 422 → 9 110 tokens' },
+      { kind:'ok',  text:'✓ teleported to ' + arg + ' · type /diff to see what came back' },
+    ] : [
+      { kind:'out', text:'· 寻找检查点 ' + arg + ' …' },
+      { kind:'out', text:'  回退 3 处文件改动(只在内存,git 不动)' },
+      { kind:'out', text:'  上下文缩小:18 422 → 9 110 tokens' },
+      { kind:'ok',  text:'✓ 已传送到 ' + arg + ' · 输入 /diff 看回退后的状态' },
+    ];
+  };
+
+  C['/from-pr'] = (a, lang) => {
+    const arg = (a||'').trim();
+    if (!arg) return lang==='en' ? [
+      { kind:'out',  text:'Usage: /from-pr <number> · or run claude --from-pr <n> at startup' },
+      { kind:'out',  text:'Loads PR diff + description + review comments into context.' },
+    ] : [
+      { kind:'out',  text:'用法:/from-pr <编号> · 或启动时 claude --from-pr <编号>' },
+      { kind:'out',  text:'把 PR 的 diff + 描述 + review 评论一并载入上下文。' },
+    ];
+    return lang==='en' ? [
+      { kind:'out', text:'· fetching PR #' + arg + ' from origin …' },
+      { kind:'out', text:'  pulled diff: 7 files · +124 -38' },
+      { kind:'out', text:'  read 4 review comments (2 unresolved)' },
+      { kind:'out', text:'  loaded PR description (1 042 tokens)' },
+      { kind:'ok',  text:'✓ PR context loaded · ask "what does this PR change?" to start' },
+    ] : [
+      { kind:'out', text:'· 拉取 PR #' + arg + ' …' },
+      { kind:'out', text:'  diff:7 个文件 · +124 -38' },
+      { kind:'out', text:'  4 条 review 评论(2 条未解决)' },
+      { kind:'out', text:'  PR 描述已载入(1 042 tokens)' },
+      { kind:'ok',  text:'✓ PR 上下文已载入 · 试问"这个 PR 改了什么?"' },
+    ];
+  };
+
+  C['/worktree'] = (a, lang) => {
+    const arg = (a||'').trim();
+    if (!arg) return lang==='en' ? [
+      { kind:'out', text:'Usage: /worktree <branch> · or /worktree list' },
+      { kind:'out', text:'Spins up a parallel Claude session in a git worktree (zero cross-talk).' },
+    ] : [
+      { kind:'out', text:'用法:/worktree <分支> · 或 /worktree list' },
+      { kind:'out', text:'在 git worktree 里开一个并行 Claude 会话(零干扰)。' },
+    ];
+    if (arg === 'list') return lang==='en' ? [
+      { kind:'out', text:'active worktrees:' },
+      { kind:'out', text:'  · ../web-app-feat-pagination   (PR draft)' },
+      { kind:'out', text:'  · ../web-app-hotfix-403         (urgent fix)' },
+      { kind:'out', text:'  · ../web-app                    (current · main)' },
+    ] : [
+      { kind:'out', text:'当前 worktree:' },
+      { kind:'out', text:'  · ../web-app-feat-pagination   (PR 草稿)' },
+      { kind:'out', text:'  · ../web-app-hotfix-403         (紧急修复)' },
+      { kind:'out', text:'  · ../web-app                    (当前 · main)' },
+    ];
+    return lang==='en' ? [
+      { kind:'out', text:'· creating worktree ../web-app-' + arg + ' …' },
+      { kind:'out', text:'  branched from main · checked out ' + arg },
+      { kind:'out', text:'  spawning parallel claude session (pid 4221)' },
+      { kind:'ok',  text:'✓ worktree ready · cd ../web-app-' + arg + ' · this session keeps main' },
+    ] : [
+      { kind:'out', text:'· 创建 worktree ../web-app-' + arg + ' …' },
+      { kind:'out', text:'  从 main 分出 · 已切换到 ' + arg },
+      { kind:'out', text:'  启动并行 claude 会话(pid 4221)' },
+      { kind:'ok',  text:'✓ worktree 已就绪 · cd ../web-app-' + arg + ' · 当前会话留在 main' },
+    ];
+  };
+
+  C['/review'] = (a, lang) => {
+    const arg = (a||'').trim();
+    if (!arg) return lang==='en' ? [
+      { kind:'out',  text:'· running self-review on session edits …' },
+      { kind:'out',  text:'  scope: 2 files (Login.tsx, auth.spec.ts)' },
+      { kind:'out',  text:'  rubric: anti-vanity-test · null-safety · naming' },
+      { kind:'warn', text:'⚠ auth.spec.ts:14 — assertion may pass without code change' },
+      { kind:'ok',   text:'✓ Login.tsx — null guard + type narrow look correct' },
+      { kind:'out',  text:'· 1 nit · 1 ok · type /diff to see annotated patch' },
+    ] : [
+      { kind:'out',  text:'· 在本会话内做自检 review …' },
+      { kind:'out',  text:'  范围:2 个文件(Login.tsx, auth.spec.ts)' },
+      { kind:'out',  text:'  评分维度:反 vanity 测试 · null 安全 · 命名' },
+      { kind:'warn', text:'⚠ auth.spec.ts:14 — 这条断言可能改不改代码都过' },
+      { kind:'ok',   text:'✓ Login.tsx — null 守卫 + 类型收窄看起来对' },
+      { kind:'out',  text:'· 1 nit · 1 ok · /diff 看带注释的补丁' },
+    ];
+    return lang==='en' ? [
+      { kind:'out', text:'· targeted review on ' + arg + ' …' },
+      { kind:'out', text:'  reading file (1 of 1) …' },
+      { kind:'ok',  text:'✓ ' + arg + ' looks clean · 0 nit · 0 risk' },
+    ] : [
+      { kind:'out', text:'· 针对 ' + arg + ' 的定向 review …' },
+      { kind:'out', text:'  读文件 (1 / 1) …' },
+      { kind:'ok',  text:'✓ ' + arg + ' 看起来干净 · 0 nit · 0 风险' },
+    ];
+  };
+
+  C['/powerup'] = (a, lang) => {
+    const arg = (a||'').trim();
+    if (!arg) return lang==='en' ? [
+      { kind:'out', text:'powerup · interactive lesson modes:' },
+      { kind:'out', text:'  /powerup plan-mode    — 90s drill on plan-first habit' },
+      { kind:'out', text:'  /powerup claude-md    — guided fill of a 30-line CLAUDE.md' },
+      { kind:'out', text:'  /powerup claim-check  — anti-vanity-test exercise' },
+      { kind:'out', text:'Tip: powerups run in this terminal · no network · no billing.' },
+    ] : [
+      { kind:'out', text:'powerup · interactive lessons 模式:' },
+      { kind:'out', text:'  /powerup plan-mode    — 90 秒练 plan-first 习惯' },
+      { kind:'out', text:'  /powerup claude-md    — 引导填一份 30 行 CLAUDE.md' },
+      { kind:'out', text:'  /powerup claim-check  — 反 vanity 测试小练习' },
+      { kind:'out', text:'提示:powerup 全在本终端跑 · 不联网 · 不计费。' },
+    ];
+    return lang==='en' ? [
+      { kind:'out', text:'· launching powerup: ' + arg + ' …' },
+      { kind:'out', text:'  step 1 / 3 · prompt: "describe one current task in 1 sentence"' },
+      { kind:'out', text:'  (this is a faux drill · type any answer to advance)' },
+      { kind:'ok',  text:'✓ powerup ready · waiting for your input' },
+    ] : [
+      { kind:'out', text:'· 启动 powerup:' + arg + ' …' },
+      { kind:'out', text:'  step 1 / 3 · 请用 1 句话描述眼下任务' },
+      { kind:'out', text:'  (这是假演练 · 输入任意回答继续)' },
+      { kind:'ok',  text:'✓ powerup 就绪 · 等你输入' },
+    ];
   };
 
   // Fallback for free-form natural language input

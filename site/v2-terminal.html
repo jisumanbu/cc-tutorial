@@ -9,7 +9,11 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230e100e'/%3E%3Ctext x='8' y='12' font-family='monospace' font-size='12' fill='%238fd17a' text-anchor='middle'%3E$%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- R9 Phase E A.S3 · CLS desktop 0.81→<0.1 修:
+     1) preload Google Fonts CSS so JetBrains/Plex woff2 解析提前 → 字体下载与 HTML 解析并行
+     2) display=optional(原 swap)避字体加载完后 reflow,fallback monospace 静默兜底 -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=optional">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=optional" rel="stylesheet">
 <!-- ZPD-MAP · Round 9 Phase E A3.5 sweep · 47 处 data-level-only 决策表 -->
 <!--
   ZPD 渐进披露(L1.3)集中映射表。CSS rule 在 line 167-170(~= 多值匹配)。
@@ -829,6 +833,17 @@
   }
   .cheat-cmd[data-open="true"]{background:#0a0c09;border-color:var(--grn)}
   .cheat-cmd[data-open="true"] .ex{display:block}
+  /* B10 · "在假终端试试" 按钮(R9 Phase E) */
+  .try-cmd{
+    display:inline-block;margin-top:8px;
+    font:inherit;font-size:11px;color:var(--grn);
+    background:transparent;border:1px solid var(--grn-dim);
+    padding:2px 8px;cursor:pointer;text-decoration:none;
+    transition:background .12s, color .12s, border-color .12s;
+  }
+  .try-cmd:hover{background:var(--grn-dim);color:var(--bg)}
+  .try-cmd:focus-visible{outline:2px solid var(--grn);outline-offset:2px}
+  .cheat-grid-static{display:flex;flex-wrap:wrap;gap:6px;padding:14px;border:1px dashed var(--rule);margin-top:0}
 
   /* ── workflow drag ────────────────────────────── */
   .wf{
@@ -957,6 +972,13 @@
   }
   .calc-card.codex .calc-cost{color:var(--amb)}
   .calc-card .calc-detail{font-size:11px;color:var(--ink-3);margin-top:6px;line-height:1.5}
+  /* R9 Phase E Group F P2 · ROI 拐点 (breakeven_msgs) */
+  .calc-card .breakeven{
+    margin:8px 0 0;padding:6px 8px 0;font-size:11px;line-height:1.5;
+    color:var(--amb);border-top:1px dashed var(--rule);
+    font-variant-numeric:tabular-nums;
+  }
+  .calc-card.api .breakeven{color:var(--ink-3)}
   .calc-rec{
     margin-top:14px;padding:10px 14px;background:#0a1014;
     border:1px solid var(--grn-dim);border-radius:0;
@@ -1076,6 +1098,30 @@
   .mini .demo .dim{color:var(--ink-3)}
   .mini .demo .warn{color:var(--amb)}
   .mini .demo .blu{color:#7bb6e8}
+
+  /* ── B9 · "我遇到过" checkbox + 盲区分析 (R9 Phase E) ── */
+  .pf-encountered-lbl{
+    display:inline-flex;align-items:center;gap:6px;
+    margin:0 0 8px;padding:2px 8px 2px 4px;
+    border:1px solid var(--rule-soft);border-radius:2px;
+    font-size:11px;color:var(--ink-3);
+    cursor:pointer;user-select:none;
+    transition:color .15s, border-color .15s, background .15s;
+  }
+  .pf-encountered-lbl:hover{color:var(--ink-2);border-color:var(--grn-dim)}
+  .pf-encountered-lbl input{accent-color:var(--grn);width:13px;height:13px;cursor:pointer}
+  .mini[data-pf-checked="1"]{border-color:var(--grn-dim);background:rgba(143,209,122,0.04)}
+  .mini[data-pf-checked="1"] .pf-encountered-lbl{color:var(--grn);border-color:var(--grn-dim)}
+  .pf-summary{
+    margin:18px 0 0;padding:14px 16px;
+    background:#06080680;border:1px solid var(--rule);
+    font-family:var(--mono);font-size:13px;color:var(--ink-2);
+  }
+  .pf-summary h4{margin:0 0 10px;color:var(--ink);font-size:13px;font-weight:600;letter-spacing:0.04em}
+  .pf-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 18px;margin:0 0 10px}
+  .pf-summary-grid b{color:var(--grn)}
+  .pf-summary .pf-blind-line{margin:6px 0 0;color:var(--ink-3);font-size:12px}
+  .pf-summary .pf-blind-line b{color:var(--amb);font-weight:600}
 
   /* ── CLAUDE.md viewer ─────────────────────────── */
   .mdview{
@@ -1511,6 +1557,353 @@
   .capstone-feedback .breakdown li{margin-bottom:4px}
   .capstone-feedback .stamp{color:var(--ink-3);font-size:11.5px;margin-top:8px}
 
+  /* ════════════════════════════════════════════════════════════════════════
+     R9 Phase E · A.style fixer (S1+S2+S3+S4 + 7 new classes + reconcile)
+     spec: OPTIMIZATION_PROPOSAL_final.md L132-139
+     critique-2-senior.md S2.4 升级:reduced-motion 30min→2h(.fn-tx 豁免)
+     ════════════════════════════════════════════════════════════════════════ */
+
+  /* ── A.S 必备:补 --ink-1 token(rail / breadcrumb / claude-md-fill 早期用过)
+        以前 var(--ink-1) 解析失败 fallback 到 inherit;现在统一到亮一档于 --ink */
+  :root           { --ink-1: #e6efd8 }     /* 比 --ink (#d8e1cd) 稍亮,hover 强化 */
+  html[data-theme="light"] { --ink-1: #0e0e0c } /* light theme 比 --ink 更深 */
+
+  /* ── A.S1 · prefers-reduced-motion 钩子(critique-2 S2.4) ──
+        JS 在 reduced-motion 触发时设 data-motion="off",CSS 这条规则禁所有动画/transition,
+        但豁免 .fn-tx(功能性视觉反馈:mark-read · tweakr-sw · 等) */
+  html[data-motion="off"] *:not(.fn-tx):not(.fn-tx *){
+    animation:none !important; transition:none !important;
+  }
+  /* 已有 line ~183 的 motion="off" 规则保留,本规则更精准:只豁免 .fn-tx 后代 */
+
+  /* ── A.S2 · 6-surface 卡片小白档视觉强化 ──
+        小白看 install 章 6 surface,默认 web 卡放大并高亮(0 安装首选)
+        其他卡 0.6 opacity 弱化(防小白过载) */
+  html[data-level="beginner"] .surf-card[data-id="web"]{
+    transform:scale(1.5); border-color:var(--grn); z-index:2;
+    box-shadow:0 0 0 1px var(--grn) inset, 0 8px 22px -8px rgba(143,209,122,0.3);
+  }
+  html[data-level="beginner"] .surf-card:not([data-id="web"]){
+    opacity:0.6;
+  }
+  html[data-level="beginner"] .surf-card:not([data-id="web"]):hover{
+    opacity:1;
+  }
+  @media (max-width:720px){
+    html[data-level="beginner"] .surf-card[data-id="web"]{
+      transform:scale(1.1);   /* mobile 适度放大,避免 overflow */
+    }
+  }
+
+  /* ── A.S3 · CLS desktop 0.81 → < 0.1 修(R8 P0 没修,R9 必修) ──
+        1) font-display:optional 替 swap → 字体加载完不触发 reflow
+        2) size-adjust + ascent-override 让 fallback monospace metrics 接近 JetBrains
+        3) 动态注入容器 min-height(hero-progress · breadcrumb · chap-quiz · capstone) */
+
+  /* (1) 用 @font-face 强制 font-display: optional 覆盖 Google Fonts CSS 的默认 swap */
+  @font-face{
+    font-family:'JetBrains Mono';
+    font-style:normal;
+    font-weight:400;
+    font-display: optional;
+    src:local('JetBrains Mono'), local('JetBrainsMono');
+  }
+  @font-face{
+    font-family:'JetBrains Mono';
+    font-style:normal;
+    font-weight:500;
+    font-display: optional;
+    src:local('JetBrains Mono Medium'), local('JetBrainsMono-Medium');
+  }
+  @font-face{
+    font-family:'JetBrains Mono';
+    font-style:normal;
+    font-weight:700;
+    font-display: optional;
+    src:local('JetBrains Mono Bold'), local('JetBrainsMono-Bold');
+  }
+  /* (2) fallback monospace metric 对齐 JetBrains Mono(降首屏 size jump) */
+  @font-face{
+    font-family:'mono-fallback';
+    src:local('SF Mono'), local('Menlo'), local('Consolas'), local('monospace');
+    size-adjust:96%;       /* JetBrains 比 SF Mono 略宽 */
+    ascent-override:90%;   /* 让基线对齐 */
+    descent-override:24%;
+  }
+
+  /* (3) 动态注入容器 min-height 防 CLS:
+        hero-progress · breadcrumb · chap-quiz · ch-capstone · ritual feedback */
+  .hero-progress{ min-height:36px }
+  .breadcrumb   { min-height:32px }
+  .chap-quiz    { min-height:200px }
+  .ch-capstone  { min-height:400px }
+  .quiz-feedback{ min-height:0 }     /* 默认 hidden 时 0,显示时由内容撑开 */
+  .quiz-feedback:not([hidden]){ min-height:46px }
+  .capstone-feedback{ min-height:0 }
+  .mini-tutorial{ min-height:140px } /* mcp 5 步 mini-tutorial */
+  .claude-md-fill{ min-height:280px } /* CLAUDE.md 填空 4 textarea */
+
+  /* ── A.S4 · axe failures 收尾 ──
+        1) toc-row .n × 2 contrast — .toc-row .n / .gres .n 提亮
+        2) mdview h4.notes-h heading-order — 加 ::before 视觉降级 (markup 不改前)
+        3) rail-list a target-size × 14 — 加 padding 让 24×24 hit area */
+
+  /* (1) 提亮 .n:从 ink-3 (~5:1 灰) → ink-1(白档) → 接近 7:1 满分 AA 大字 */
+  .toc-row .n{ color:var(--ink-1) }     /* override line 628 */
+  .gres .n   { color:var(--ink-1) }     /* override line 553 */
+
+  /* (2) mdview h4.notes-h heading-order:加 ::before 提示这是 doc 内 sub-heading,
+        视觉上看起来是 h4 的子目录(降级到 h5 似的) — 不需要改 markup 即可让屏幕阅读
+        的 visual order 与 DOM order 一致(轴心处 h3 父级 .doc 已存在) */
+  .mdview .notes h4.notes-h{
+    font-size:11px;             /* 比 h3 (16px) / h4 (默认 14-16px) 都小 */
+    color:var(--grn);
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    font-weight:500;
+    margin:0 0 6px;
+  }
+
+  /* (3) rail-list a target-size 24×24 修(WCAG 2.5.8 Level AA Mobile) */
+  .rail-list a, .rail a{
+    padding:8px 12px;             /* was 5px 12px 5px 11px = ~23px height */
+    min-height:24px;
+    min-width:24px;
+  }
+
+  /* ════════════════════════════════════════════════════════════════════════
+     A.S 加 7 个新类 CSS(fixer-A-p1 markup 已落,这里补样式)
+     ════════════════════════════════════════════════════════════════════════ */
+
+  /* A8 · 27 H3 下 1 句 takeaway · 27 处 .tip */
+  .tip{
+    font-style:italic;
+    color:var(--ink-2);
+    font-size:13px;
+    margin:4px 0 14px;
+    padding:6px 0 6px 12px;
+    border-left:2px solid var(--grn-dim);
+    line-height:1.6;
+  }
+  html[data-vendor="codex"] .tip{ border-left-color:var(--amb) }
+
+  /* A9 · ch.04 反例库 · b-vs-a 对比网格 */
+  .b-vs-a{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin:14px 0 18px;
+  }
+  @media (max-width:680px){ .b-vs-a{ grid-template-columns:1fr } }
+  .b-vs-a .bad{
+    border-left:3px solid var(--red);
+    padding:8px 12px;
+    background:rgba(217,119,87,0.04);
+    font-size:13px;color:var(--ink-2);line-height:1.5;
+  }
+  .b-vs-a .good{
+    border-left:3px solid var(--grn);
+    padding:8px 12px;
+    background:rgba(143,209,122,0.04);
+    font-size:13px;color:var(--ink-2);line-height:1.5;
+  }
+  .b-vs-a .tag{
+    display:inline-block;
+    font-size:11px;
+    padding:0;
+    color:var(--ink-2);
+  }
+  .b-vs-a .bad .tag{ color:var(--red) }
+  .b-vs-a .good .tag{ color:var(--grn) }
+  /* anti-patterns 段(A9 wrapper) */
+  .anti-patterns{
+    margin:18px 0;
+  }
+  .anti-patterns h4{
+    color:var(--ink);font-size:14px;font-weight:600;
+    margin:0 0 10px;letter-spacing:0.02em;
+  }
+
+  /* A10 · ch.06 ext-pick 决策树反模式标记(.dt-opt 内) */
+  .anti-tag{
+    display:inline-block;
+    padding:1px 7px;
+    margin-left:6px;
+    background:rgba(217,119,87,0.18);
+    color:var(--red);
+    font-size:10.5px;
+    border-radius:2px;
+    letter-spacing:0.02em;
+    font-weight:500;
+    vertical-align:middle;
+  }
+  .dt-opt.on .anti-tag{
+    background:rgba(14,16,14,0.28);   /* on 状态背景反衬 */
+    color:#fff;
+  }
+
+  /* A11 · ch.09 类规律(install / auth / runtime 三色) */
+  .cat-rule{
+    font-size:13px;
+    color:var(--ink-2);
+    margin:14px 0 10px;
+    padding:8px 12px;
+    background:rgba(255,255,255,0.025);
+    border-left:3px solid var(--ink-3);
+    border-radius:2px;
+    line-height:1.6;
+  }
+  .cat-rule b{ color:var(--ink) }
+  .cat-rule[data-cat="install"]{ border-left-color:var(--blu) }
+  .cat-rule[data-cat="auth"]   { border-left-color:var(--amb) }
+  .cat-rule[data-cat="runtime"]{ border-left-color:var(--grn) }
+
+  /* A12 · hero pill list · surface picker(hero 区) */
+  .hero-pills{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin:14px 0 8px;
+    padding:0;
+    list-style:none;
+  }
+  .hero-pills a{
+    display:inline-flex;
+    align-items:center;
+    padding:5px 12px;
+    border:1px solid var(--rule);
+    border-radius:14px;
+    font-size:12px;
+    font-family:var(--mono);
+    text-decoration:none;
+    color:var(--ink-2);
+    transition:border-color .15s, color .15s, background .15s;
+    background:rgba(255,255,255,0.015);
+    letter-spacing:0.01em;
+  }
+  .hero-pills a:hover{
+    border-color:var(--grn);
+    color:var(--grn);
+    background:rgba(143,209,122,0.06);
+    text-decoration:none;
+  }
+  html[data-vendor="codex"] .hero-pills a:hover{
+    border-color:var(--amb);
+    color:var(--amb);
+    background:rgba(217,160,90,0.06);
+  }
+  @media (max-width:720px){
+    .hero-pills{ gap:6px }
+    .hero-pills a{ padding:4px 10px; font-size:11px }
+  }
+
+  /* A13 · ch.06 末 2026 Q2 新增段 */
+  .new-features{
+    border:1px dashed var(--grn-dim);
+    padding:12px 16px;
+    margin:18px 0;
+    border-radius:4px;
+    background:rgba(143,209,122,0.025);
+  }
+  html[data-vendor="codex"] .new-features{ border-color:var(--amb) }
+  .new-features h4{
+    margin:0 0 8px;
+    font-size:13px;
+    color:var(--grn);
+    font-weight:600;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+  }
+  html[data-vendor="codex"] .new-features h4{ color:var(--amb) }
+  .new-features ul{
+    margin:0;padding-left:22px;
+    font-size:13px;color:var(--ink-2);line-height:1.75;
+  }
+  .new-features ul li{ margin:0 0 3px }
+  .new-features code{
+    color:var(--grn);
+    background:rgba(143,209,122,0.08);
+    padding:1px 5px;
+    border-radius:2px;
+    font-size:12.5px;
+  }
+  html[data-vendor="codex"] .new-features code{
+    color:var(--amb);
+    background:rgba(217,160,90,0.08);
+  }
+  .new-features small{
+    display:block;
+    margin-top:8px;
+    color:var(--ink-3);
+    font-size:11px;
+  }
+
+  /* ════════════════════════════════════════════════════════════════════════
+     reconcile fixer-B-rest / B6b / E1 已加的 placeholder CSS · polish 改进
+     ════════════════════════════════════════════════════════════════════════ */
+
+  /* B6b chap-quiz feedback animation 加强 — fade in 用 transition 而非 animation
+     让 .fn-tx 之外仍可在 reduced-motion 关掉,但视觉切换 (display:none ↔ block) 始终立即 */
+  .quiz-feedback{ transition:opacity .25s ease }
+  .quiz-feedback[hidden]{ display:none }
+  /* B3 breadcrumb visual:active 区段加亮 */
+  .breadcrumb .bc-section[data-active="true"]{
+    color:var(--ink-1);font-weight:500;
+  }
+  /* B2 hero-progress 加 hover 提示 */
+  .hero-progress{
+    transition:border-color .15s, background .15s;
+  }
+  .hero-progress:hover{
+    border-color:var(--grn-dim);
+    background:rgba(143,209,122,0.04);
+  }
+  /* B7 mini-tutorial 数字标号配色(让 5 步顺序更直觉) */
+  .mini-tutorial ol{
+    counter-reset:mt-step;
+    list-style:none;
+    padding-left:0;
+  }
+  .mini-tutorial ol li{
+    counter-increment:mt-step;
+    position:relative;
+    padding-left:28px;
+    margin:0 0 8px;
+  }
+  .mini-tutorial ol li::before{
+    content:counter(mt-step);
+    position:absolute;left:0;top:1px;
+    width:20px;height:20px;
+    border:1px solid var(--grn-dim);
+    border-radius:50%;
+    text-align:center;
+    line-height:18px;
+    color:var(--grn);
+    font-size:11px;
+    font-weight:600;
+  }
+  html[data-vendor="codex"] .mini-tutorial ol li::before{
+    border-color:var(--amb);
+    color:var(--amb);
+  }
+  /* B8 claude-md-fill 状态 transition */
+  .claude-md-fill .cmd-fill{
+    transition:border-color .15s, border-left-width .15s;
+  }
+  .claude-md-fill .cmd-fill-feedback:not([hidden]){
+    border-left:3px solid var(--grn);
+  }
+  /* E1 capstone polish:rubric-row hover 提示, score 加大 */
+  .rubric-row:hover{
+    background:rgba(255,255,255,0.015);
+  }
+  .capstone-feedback .score{
+    font-variant-numeric:tabular-nums;
+  }
+  .capstone-feedback .score b{
+    font-size:1.2em;
+  }
+
 </style>
 <script>
 // EDITMODE block — values persist via the host's __edit_mode_set_keys protocol.
@@ -1832,7 +2225,7 @@ codex login --with-api-key  # 从 stdin 读 OpenAI API key</pre>
       </aside>
 
       <!-- 章末标记已读按钮(Phase 5.6) -->
-      <button class="mark-read-btn" data-mark-read="install">○ 标记已读</button>
+      <button class="mark-read-btn fn-tx" data-mark-read="install">○ 标记已读</button>
 
     </div>
   </div>
@@ -2004,7 +2397,7 @@ git diff main --name-only | claude -p "review for security issues"</pre>
         </ul>
       </aside>
 
-      <button class="mark-read-btn" data-mark-read="cli">○ 标记已读</button>
+      <button class="mark-read-btn fn-tx" data-mark-read="cli">○ 标记已读</button>
     </div>
   </div>
 
@@ -2152,7 +2545,7 @@ git diff main --name-only | claude -p "review for security issues"</pre>
         </ul>
       </aside>
 
-      <button class="mark-read-btn" data-mark-read="prompt">○ 标记已读</button>
+      <button class="mark-read-btn fn-tx" data-mark-read="prompt">○ 标记已读</button>
     </div>
   </div>
 </section>
@@ -2354,7 +2747,7 @@ git diff main --name-only | claude -p "review for security issues"</pre>
         </ul>
       </aside>
 
-      <button class="mark-read-btn" data-mark-read="context">○ 标记已读</button>
+      <button class="mark-read-btn fn-tx" data-mark-read="context">○ 标记已读</button>
     </div>
   </div>
 </section>
@@ -2530,7 +2923,7 @@ description: Write Playwright E2E using our page objects
         </ul>
       </aside>
 
-      <button class="mark-read-btn" data-mark-read="debug">○ 标记已读</button>
+      <button class="mark-read-btn fn-tx" data-mark-read="debug">○ 标记已读</button>
     </div>
   </div>
 </section>
@@ -2561,6 +2954,23 @@ description: Write Playwright E2E using our page objects
             <button class="cheat-tab" data-cat="misc">misc</button>
           </div>
           <div class="cheat-grid" id="cheat-grid"></div>
+          <!-- B10 · noscript fallback + 静态 try-cmd 入口(无 JS 时仍可触达假终端) -->
+          <noscript>
+            <div class="cheat-grid-static" aria-label="try in sandbox shortcuts">
+              <a href="#ch1" class="try-cmd" data-cmd="/help">/help · try-cmd →</a>
+              <a href="#ch1" class="try-cmd" data-cmd="/init">/init · try-cmd →</a>
+              <a href="#ch1" class="try-cmd" data-cmd="/clear">/clear · try-cmd →</a>
+              <a href="#ch1" class="try-cmd" data-cmd="/cost">/cost · try-cmd →</a>
+              <a href="#ch1" class="try-cmd" data-cmd="/diff">/diff · try-cmd →</a>
+              <a href="#ch1" class="try-cmd" data-cmd="/commit">/commit · try-cmd →</a>
+              <a href="#ch1" class="try-cmd" data-cmd="/teleport">/teleport · try-cmd →</a>
+              <a href="#ch1" class="try-cmd" data-cmd="/from-pr">/from-pr · try-cmd →</a>
+              <a href="#ch1" class="try-cmd" data-cmd="/worktree">/worktree · try-cmd →</a>
+              <a href="#ch1" class="try-cmd" data-cmd="/review">/review · try-cmd →</a>
+              <a href="#ch1" class="try-cmd" data-cmd="/powerup">/powerup · try-cmd →</a>
+              <a href="#ch1" class="try-cmd" data-cmd="/model">/model · try-cmd →</a>
+            </div>
+          </noscript>
         </div>
 
         <p data-i18n="ch6-p" style="margin-top:18px">速查表只是地图。真正记得住的是你在某次卡壳时<b>第一次发现某个命令救了你</b>——所以从今天开始，遇到一个用一个。</p>
@@ -2753,7 +3163,7 @@ bearer_token_env_var = "FIGMA_OAUTH_TOKEN"</pre>
         <small>详见 docs.claude.com/changelog</small>
       </aside>
 
-      <button class="mark-read-btn" data-mark-read="mcp">○ 标记已读</button>
+      <button class="mark-read-btn fn-tx" data-mark-read="mcp">○ 标记已读</button>
     </div>
   </div>
 </section>
@@ -3023,7 +3433,7 @@ claude "create a pr for these changes"</pre></div>
         </ul>
       </aside>
 
-      <button class="mark-read-btn" data-mark-read="git">○ 标记已读</button>
+      <button class="mark-read-btn fn-tx" data-mark-read="git">○ 标记已读</button>
     </div>
   </div>
 </section>
@@ -3240,7 +3650,7 @@ claude "create a pr for these changes"</pre></div>
         </ul>
       </aside>
 
-      <button class="mark-read-btn" data-mark-read="cost">○ 标记已读</button>
+      <button class="mark-read-btn fn-tx" data-mark-read="cost">○ 标记已读</button>
     </div>
   </div>
 </section>
@@ -3266,43 +3676,49 @@ claude "create a pr for these changes"</pre></div>
 
         <h3 class="sr-only" data-i18n="ch09-sr-h">翻车清单 · 6 张</h3>
         <div class="minichaps">
-          <div class="mini">
+          <div class="mini" data-pf-id="01">
             <div class="num">pitfall · 01</div>
+            <label class="pf-encountered-lbl"><input type="checkbox" class="pf-encountered" data-pf-id="01" /><span data-i18n="pf-encountered">我遇到过</span></label>
             <h4 data-i18n="pf1-h">幽灵导入</h4>
             <div class="sub" data-i18n="pf1-sub">AI 写的 import 指向不存在的文件</div>
             <p data-i18n="pf1-p">通常发生在它"猜"了一个工具函数的位置。修复：在 CLAUDE.md 写明真实的目录结构，或先让它 <code>ls src/</code>。</p>
             <div class="demo"><span class="warn">×</span> import { logger } <span class="dim">from</span> <span class="ok">"@/lib/log"</span><br><span class="dim">  // ENOENT — file does not exist</span></div>
           </div>
-          <div class="mini">
+          <div class="mini" data-pf-id="02">
             <div class="num">pitfall · 02</div>
+            <label class="pf-encountered-lbl"><input type="checkbox" class="pf-encountered" data-pf-id="02" /><span data-i18n="pf-encountered">我遇到过</span></label>
             <h4 data-i18n="pf2-h">沉默重构</h4>
             <div class="sub" data-i18n="pf2-sub">改了远超你要求的代码</div>
             <p data-i18n="pf2-p">你让它"改这一行"，它顺手把整个文件重排了。Plan 模式 + "do not refactor unrelated code" 是首选解药。</p>
             <div class="demo"><span class="ok">+</span> 12 lines · expected<br><span class="warn">+</span> 87 lines · unsolicited</div>
           </div>
-          <div class="mini">
+          <div class="mini" data-pf-id="03">
             <div class="num">pitfall · 03</div>
+            <label class="pf-encountered-lbl"><input type="checkbox" class="pf-encountered" data-pf-id="03" /><span data-i18n="pf-encountered">我遇到过</span></label>
             <h4 data-i18n="pf3-h">假绿测试</h4>
             <div class="sub" data-i18n="pf3-sub">改测试让它过，而不是改代码</div>
             <p data-i18n="pf3-p">收到失败测试时，AI 偶尔会"修测试"。Prompt 里加："修代码，不要碰 test 文件" 即可避免。</p>
             <div class="demo"><span class="ok">test </span> auth.spec.ts ✓ <span class="dim">(was failing)</span><br><span class="warn">diff </span> auth.spec.ts <span class="warn">expect 401 → expect 200</span></div>
           </div>
-          <div class="mini">
+          <div class="mini" data-pf-id="04">
             <div class="num">pitfall · 04</div>
+            <label class="pf-encountered-lbl"><input type="checkbox" class="pf-encountered" data-pf-id="04" /><span data-i18n="pf-encountered">我遇到过</span></label>
             <h4 data-i18n="pf4-h">幻觉 API</h4>
             <div class="sub" data-i18n="pf4-sub">引用了某个库不存在的方法</div>
             <p data-i18n="pf4-p">SDK 升级前后最容易出现。让它先 <code>cat node_modules/x/index.d.ts</code> 或贴官方文档。</p>
             <div class="demo"><span class="warn">×</span> stripe.charges.<span class="ok">createV2</span>()<br><span class="dim">  // 'createV2' does not exist</span></div>
           </div>
-          <div class="mini">
+          <div class="mini" data-pf-id="05">
             <div class="num">pitfall · 05</div>
+            <label class="pf-encountered-lbl"><input type="checkbox" class="pf-encountered" data-pf-id="05" /><span data-i18n="pf-encountered">我遇到过</span></label>
             <h4 data-i18n="pf5-h">上下文爆表</h4>
             <div class="sub" data-i18n="pf5-sub">塞太多东西，质量反而跌</div>
             <p data-i18n="pf5-p">把整个仓库丢进去 ≠ 帮 AI。用 <code>/compact</code> 或 <code>/clear</code> 重启会话比堆 context 更有效。</p>
             <div class="demo">tokens · <span class="warn">184k / 200k</span><br><span class="dim">  → cmd /compact 压到 ~40k(保留决策细节)</span></div>
           </div>
-          <div class="mini">
+          <div class="mini" data-pf-id="06">
             <div class="num">pitfall · 06</div>
+            <label class="pf-encountered-lbl"><input type="checkbox" class="pf-encountered" data-pf-id="06" /><span data-i18n="pf-encountered">我遇到过</span></label>
             <h4 data-i18n="pf6-h">过度信任</h4>
             <div class="sub" data-i18n="pf6-sub">"它说 OK 应该就 OK 了吧"</div>
             <p data-i18n="pf6-p">永远跑测试。永远 <code>git diff</code>。永远人肉读一遍关键路径。AI 是同事，不是神。</p>
@@ -3313,50 +3729,57 @@ claude "create a pr for these changes"</pre></div>
 
           <!-- Install errors -->
           <p class="cat-rule" data-cat="install" data-i18n="ch09-cat-install"><b>install 类规律</b>:70% 是环境异质性(WSL / Docker / 公司 proxy / 老 macOS / 32-bit Windows)</p>
-          <div class="mini" data-cat="install">
+          <div class="mini" data-cat="install" data-pf-id="07">
             <div class="num">pitfall · 07 · install</div>
+            <label class="pf-encountered-lbl"><input type="checkbox" class="pf-encountered" data-pf-id="07" /><span data-i18n="pf-encountered">我遇到过</span></label>
             <h4>command not found: claude</h4>
             <div class="sub">装上但敲 claude 没反应</div>
             <p>PATH 没加。Native install 把 claude 放在 <code>~/.local/bin/</code>,默认 zsh 不在 PATH。<b>解药</b>:加一行到 ~/.zshrc 然后 source。</p>
             <div class="demo"><span class="ok">$</span> echo 'export PATH="$HOME/.local/bin:$PATH"' &gt;&gt; ~/.zshrc<br><span class="ok">$</span> source ~/.zshrc<br><span class="ok">$</span> claude --version</div>
           </div>
-          <div class="mini" data-cat="install">
+          <div class="mini" data-cat="install" data-pf-id="08">
             <div class="num">pitfall · 08 · install</div>
+            <label class="pf-encountered-lbl"><input type="checkbox" class="pf-encountered" data-pf-id="08" /><span data-i18n="pf-encountered">我遇到过</span></label>
             <h4>curl: (56) Failure writing</h4>
             <div class="sub">下载到一半网络断</div>
             <p>对付公司防火墙 / 不稳定网络。<b>解药</b>:retry 或换 Homebrew/WinGet 路径。corp proxy 设 HTTPS_PROXY 环境变量。</p>
             <div class="demo"><span class="ok">$</span> export HTTPS_PROXY=http://proxy.x.com:8080<br><span class="ok">$</span> curl -fsSL https://claude.ai/install.sh | bash<br><span class="dim">// or: brew install --cask claude-code</span></div>
           </div>
-          <div class="mini" data-cat="install">
+          <div class="mini" data-cat="install" data-pf-id="09">
             <div class="num">pitfall · 09 · install</div>
+            <label class="pf-encountered-lbl"><input type="checkbox" class="pf-encountered" data-pf-id="09" /><span data-i18n="pf-encountered">我遇到过</span></label>
             <h4>TLS connect error</h4>
             <div class="sub">SSL 握手失败</div>
             <p>常因系统 CA 证书过期或公司代理做 TLS 拦截。<b>解药</b>:更新 CA(<code>apt install ca-certificates</code>)或指定 corporate CA bundle。</p>
             <div class="demo"><span class="ok">$</span> sudo apt-get install ca-certificates<br><span class="ok">$</span> curl --cacert /path/corp-ca.pem -fsSL https://claude.ai/install.sh | bash<br><span class="dim">// 配 NODE_EXTRA_CA_CERTS 让运行时也信任</span></div>
           </div>
-          <div class="mini" data-cat="install">
+          <div class="mini" data-cat="install" data-pf-id="10">
             <div class="num">pitfall · 10 · install</div>
+            <label class="pf-encountered-lbl"><input type="checkbox" class="pf-encountered" data-pf-id="10" /><span data-i18n="pf-encountered">我遇到过</span></label>
             <h4 data-i18n="pf-killed-h">Killed (低内存 Linux)</h4>
             <div class="sub">VPS / 廉价 Cloud instance install 半路被 OOM kill</div>
             <p>Claude Code 安装需要 ≥4GB RAM。<b>解药</b>:加 2GB swap 文件或升级 instance。</p>
             <div class="demo"><span class="ok">$</span> sudo fallocate -l 2G /swapfile<br><span class="ok">$</span> sudo chmod 600 /swapfile &amp;&amp; sudo mkswap /swapfile<br><span class="ok">$</span> sudo swapon /swapfile</div>
           </div>
-          <div class="mini" data-cat="install">
+          <div class="mini" data-cat="install" data-pf-id="11">
             <div class="num">pitfall · 11 · install</div>
+            <label class="pf-encountered-lbl"><input type="checkbox" class="pf-encountered" data-pf-id="11" /><span data-i18n="pf-encountered">我遇到过</span></label>
             <h4 data-i18n="pf-shell-h">shell 命令搞错</h4>
             <div class="sub">Windows PS vs CMD 命令搞混</div>
             <p>Windows 上 PowerShell 和 CMD 用<b>不同安装命令</b>。看到 <code>'irm' is not recognized</code> 就是在 CMD 里跑了 PS 命令。</p>
             <div class="demo"><span class="dim">// PowerShell:</span><br><span class="ok">PS&gt;</span> irm https://claude.ai/install.ps1 | iex<br><span class="dim">// CMD:</span><br><span class="ok">C:\&gt;</span> curl -fsSL https://claude.ai/install.cmd -o install.cmd &amp;&amp; install.cmd</div>
           </div>
-          <div class="mini" data-cat="install">
+          <div class="mini" data-cat="install" data-pf-id="12">
             <div class="num">pitfall · 12 · install</div>
+            <label class="pf-encountered-lbl"><input type="checkbox" class="pf-encountered" data-pf-id="12" /><span data-i18n="pf-encountered">我遇到过</span></label>
             <h4>WSL1 exec format error</h4>
             <div class="sub">WSL1 加载二进制失败</div>
             <p>WSL1 的 loader 处理不了新版 Claude Code 的程序头。<b>解药</b>:升 WSL2 一行命令搞定。</p>
             <div class="demo"><span class="ok">PS&gt;</span> wsl --set-version &lt;DistroName&gt; 2<br><span class="dim">// 不能升的话用 ld-linux-x86-64 wrapper(临时)</span></div>
           </div>
-          <div class="mini" data-cat="install">
+          <div class="mini" data-cat="install" data-pf-id="13">
             <div class="num">pitfall · 13 · install</div>
+            <label class="pf-encountered-lbl"><input type="checkbox" class="pf-encountered" data-pf-id="13" /><span data-i18n="pf-encountered">我遇到过</span></label>
             <h4>macOS dyld error</h4>
             <div class="sub">macOS 太老</div>
             <p>Claude Code 要 macOS 13.0+。看到 <code>dyld: cannot load</code> 或 <code>Symbol not found _ubrk_clone</code> = 系统库太老。<b>解药</b>:升 macOS。</p>
@@ -3365,29 +3788,33 @@ claude "create a pr for these changes"</pre></div>
 
           <!-- Auth errors -->
           <p class="cat-rule" data-cat="auth" data-i18n="ch09-cat-auth"><b>auth 类规律</b>:多账号 + 跨设备 token 易冲突(API key 抢订阅 / OAuth 在 SSH 里失败)</p>
-          <div class="mini" data-cat="auth">
+          <div class="mini" data-cat="auth" data-pf-id="14">
             <div class="num">pitfall · 14 · auth</div>
+            <label class="pf-encountered-lbl"><input type="checkbox" class="pf-encountered" data-pf-id="14" /><span data-i18n="pf-encountered">我遇到过</span></label>
             <h4>OAuth invalid code</h4>
             <div class="sub">浏览器登录但贴 code 失败</div>
             <p>code 过期或复制不完整。<b>解药</b>:重新打开 OAuth 页,5 分钟内贴。SSH/远程时按 <kbd>c</kbd> 复制 URL,在<b>本地</b>浏览器打开。</p>
             <div class="demo"><span class="warn">!</span> OAuth error: Invalid code<br><span class="dim">  → 重发 /login,看终端打印的 URL,</span><br><span class="dim">    本地浏览器打开,quick paste back</span></div>
           </div>
-          <div class="mini" data-cat="auth">
+          <div class="mini" data-cat="auth" data-pf-id="15">
             <div class="num">pitfall · 15 · auth</div>
+            <label class="pf-encountered-lbl"><input type="checkbox" class="pf-encountered" data-pf-id="15" /><span data-i18n="pf-encountered">我遇到过</span></label>
             <h4>403 Forbidden after login</h4>
             <div class="sub">登录成功但请求被拒</div>
             <p>**Pro/Max 用户**:订阅过期,去 claude.ai/settings 看。**Console 用户**:account 没"Claude Code"或"Developer" role,管理员在 Anthropic Console 给。**proxy**:公司代理拦了,设 NODE_EXTRA_CA_CERTS。</p>
             <div class="demo"><span class="warn">×</span> API Error: 403 forbidden<br><span class="dim">  → 检查 claude.ai/settings 订阅</span><br><span class="dim">  → 或 Console → Members → role</span></div>
           </div>
-          <div class="mini" data-cat="auth">
+          <div class="mini" data-cat="auth" data-pf-id="16">
             <div class="num">pitfall · 16 · auth</div>
+            <label class="pf-encountered-lbl"><input type="checkbox" class="pf-encountered" data-pf-id="16" /><span data-i18n="pf-encountered">我遇到过</span></label>
             <h4 data-i18n="pf-apikey-h">ANTHROPIC_API_KEY 抢了订阅</h4>
             <div class="sub">"This organization has been disabled" 但订阅明明 ok</div>
             <p>shell profile 里有老 API key 环境变量,优先于订阅 OAuth。**典型 quietly 烧别人的钱场景**。<b>解药</b>:unset 并清理 shell 配置。</p>
             <div class="demo"><span class="ok">$</span> unset ANTHROPIC_API_KEY<br><span class="ok">$</span> grep -r ANTHROPIC_API_KEY ~/.zshrc ~/.bashrc ~/.profile<br><span class="ok">$</span> /status <span class="dim"># 在 Claude 内确认认证方式</span></div>
           </div>
-          <div class="mini" data-cat="auth">
+          <div class="mini" data-cat="auth" data-pf-id="17">
             <div class="num">pitfall · 17 · auth</div>
+            <label class="pf-encountered-lbl"><input type="checkbox" class="pf-encountered" data-pf-id="17" /><span data-i18n="pf-encountered">我遇到过</span></label>
             <h4 data-i18n="pf-oauth-h">OAuth 在 SSH/容器里失败</h4>
             <div class="sub">浏览器开在错的机器</div>
             <p>WSL2 / SSH / Docker 都会让 OAuth callback 找不到对应浏览器。<b>解药</b>:复制 URL 到本地浏览器,登录后贴 code 回 CLI;或 <code>codex auth login</code> / <code>claude auth login</code> 从 stdin 读。</p>
@@ -3396,28 +3823,44 @@ claude "create a pr for these changes"</pre></div>
 
           <!-- Runtime errors -->
           <p class="cat-rule" data-cat="runtime" data-i18n="ch09-cat-runtime"><b>runtime 类规律</b>:Sandbox 拒命令 + Hooks 没 fire 占主流(配置错位 + 路径权限)</p>
-          <div class="mini" data-cat="runtime">
+          <div class="mini" data-cat="runtime" data-pf-id="18">
             <div class="num">pitfall · 18 · runtime</div>
+            <label class="pf-encountered-lbl"><input type="checkbox" class="pf-encountered" data-pf-id="18" /><span data-i18n="pf-encountered">我遇到过</span></label>
             <h4 data-i18n="pf-sandbox-h">Sandbox 拒命令(Codex)</h4>
             <div class="sub">明明无害的命令被沙盒拦</div>
             <p>Codex 默认 <code>workspace-write</code>,工作树外写就拒。<b>解药</b>:确认是否真要写外面 → 是 → <code>/permissions</code> 批准 / 否 → cd 到正确 workspace。</p>
             <div class="demo"><span class="warn">×</span> sandbox blocked: write to /tmp/foo<br><span class="dim">  → /permissions allow tmp / 或 cd 到 workspace</span></div>
           </div>
-          <div class="mini" data-cat="runtime">
+          <div class="mini" data-cat="runtime" data-pf-id="19">
             <div class="num">pitfall · 19 · runtime</div>
+            <label class="pf-encountered-lbl"><input type="checkbox" class="pf-encountered" data-pf-id="19" /><span data-i18n="pf-encountered">我遇到过</span></label>
             <h4 data-i18n="pf-hooks-h">Hooks 没 fire(CC)</h4>
             <div class="sub">配了 PostToolUse hook 但没触发</div>
             <p>常见原因:hook 路径错 / settings.json 缩进或 JSON 语法错 / hook 脚本没 +x 权限。<b>解药</b>:用 InstructionsLoaded hook 调试,看哪些文件加载了。</p>
             <div class="demo"><span class="ok">$</span> /hooks <span class="dim"># 列当前加载的</span><br><span class="ok">$</span> chmod +x .claude/hooks/post-edit.sh<br><span class="ok">$</span> claude --debug-hooks</div>
           </div>
-          <div class="mini" data-cat="runtime">
+          <div class="mini" data-cat="runtime" data-pf-id="20">
             <div class="num">pitfall · 20 · runtime</div>
+            <label class="pf-encountered-lbl"><input type="checkbox" class="pf-encountered" data-pf-id="20" /><span data-i18n="pf-encountered">我遇到过</span></label>
             <h4 data-i18n="pf-compact-h">Auto-compact 反复触发</h4>
             <div class="sub">长会话每隔几分钟卡一下</div>
             <p>context 接近上限时 auto-compact 摘要历史,但摘要本身耗 token,会堆叠。<b>解药</b>:主动 <code>/compact &lt;instructions&gt;</code> 给具体指令,或 <code>/clear</code> 完全重启 + 用 SPEC.md 接力。</p>
             <div class="demo"><span class="warn">!</span> auto-compact triggered (3rd time in 10min)<br><span class="dim">  → /clear 然后 SPEC.md 接力新会话</span></div>
           </div>
         </div>
+
+        <!-- B9 · "我遇到过" checklist 盲区分析(v2-extras.js initPitfallChecklist 渲染) -->
+        <aside class="pf-summary" id="pf-summary" aria-live="polite">
+          <h4 data-i18n="pf-summary-h">你的盲区分析</h4>
+          <div class="pf-summary-grid">
+            <div><span data-i18n="pf-summary-total">总命中</span>: <b id="pf-sum-total">0</b> / 20</div>
+            <div><span data-i18n="pf-summary-classic">classic 6 张</span>: <b id="pf-sum-classic">0</b> / 6</div>
+            <div><span data-i18n="pf-summary-install">install 类(7 张)</span>: <b id="pf-sum-install">0</b> / 7</div>
+            <div><span data-i18n="pf-summary-auth">auth 类(4 张)</span>: <b id="pf-sum-auth">0</b> / 4</div>
+            <div><span data-i18n="pf-summary-runtime">runtime 类(3 张)</span>: <b id="pf-sum-runtime">0</b> / 3</div>
+          </div>
+          <p class="pf-blind-line"><span data-i18n="pf-blind-spot">盲区在</span>: <b id="pf-blind-cat" data-i18n="pf-blind-zero">勾选你遇到过的卡片,看你的踩坑分布。</b></p>
+        </aside>
 
         <!-- 进阶层 (Phase 5.5 Iter 31): Error Museum reflection + 双轨 troubleshoot 入口 -->
         <div data-level-only="advanced">
@@ -3479,7 +3922,7 @@ claude "create a pr for these changes"</pre></div>
         </ul>
       </aside>
 
-      <button class="mark-read-btn" data-mark-read="pitfalls">○ 标记已读</button>
+      <button class="mark-read-btn fn-tx" data-mark-read="pitfalls">○ 标记已读</button>
     </div>
   </div>
 </section>
@@ -3540,7 +3983,7 @@ claude "create a pr for these changes"</pre></div>
           <div class="pb-tag" style="color:var(--amb)" data-i18n="ch10-cy-tag">check yourself · 中级</div>
           <p style="margin:0;color:var(--ink-2);font-size:13.5px"><b style="color:var(--amb)" data-i18n="ch10-cy-lab">反思:</b><span data-i18n="ch10-cy-q">capstone 跑完后,5 章脊椎里你哪一章用得最少?为什么?那一章是不是其实可以再读一遍?</span></p>
         </div>
-        <button class="mark-read-btn" data-mark-read="capstone">○ 标记已读</button>
+        <button class="mark-read-btn fn-tx" data-mark-read="capstone">○ 标记已读</button>
       </div>
     </div>
   </div>
@@ -3568,11 +4011,11 @@ claude "create a pr for these changes"</pre></div>
     <div class="tweakr-section">
       <div class="tweakr-label"><span>accent</span><b id="lbl-accent">green</b></div>
       <div class="tweakr-swatches" data-key="accent" role="radiogroup" aria-label="强调色">
-        <div class="tweakr-sw" data-v="green"   role="radio" tabindex="0" title="Green · 默认"  aria-label="Green"   style="background:#8fd17a">G</div>
-        <div class="tweakr-sw" data-v="amber"   role="radio" tabindex="0" title="Amber · Codex" aria-label="Amber"   style="background:#e8c46a">A</div>
-        <div class="tweakr-sw" data-v="magenta" role="radio" tabindex="0" title="Magenta"        aria-label="Magenta" style="background:#d68bc8">M</div>
-        <div class="tweakr-sw" data-v="blue"    role="radio" tabindex="0" title="Blue"           aria-label="Blue"    style="background:#7bb6e8">B</div>
-        <div class="tweakr-sw" data-v="mono"    role="radio" tabindex="0" title="Mono · 灰阶"     aria-label="Mono"    style="background:#d8e1cd">·</div>
+        <div class="tweakr-sw fn-tx" data-v="green"   role="radio" tabindex="0" title="Green · 默认"  aria-label="Green"   style="background:#8fd17a">G</div>
+        <div class="tweakr-sw fn-tx" data-v="amber"   role="radio" tabindex="0" title="Amber · Codex" aria-label="Amber"   style="background:#e8c46a">A</div>
+        <div class="tweakr-sw fn-tx" data-v="magenta" role="radio" tabindex="0" title="Magenta"        aria-label="Magenta" style="background:#d68bc8">M</div>
+        <div class="tweakr-sw fn-tx" data-v="blue"    role="radio" tabindex="0" title="Blue"           aria-label="Blue"    style="background:#7bb6e8">B</div>
+        <div class="tweakr-sw fn-tx" data-v="mono"    role="radio" tabindex="0" title="Mono · 灰阶"     aria-label="Mono"    style="background:#d8e1cd">·</div>
       </div>
     </div>
     <div class="tweakr-section">
