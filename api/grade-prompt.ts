@@ -11,6 +11,7 @@
 // rubric system prompt for fast, cheap repeat calls.
 
 import Anthropic from '@anthropic-ai/sdk';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 
 interface RequestBody {
   goal?: string;
@@ -42,6 +43,13 @@ interface FallbackResponse {
   fallbackToHeuristic: true;
   error: string;
 }
+
+type VercelRequest = IncomingMessage & { body?: unknown };
+type VercelResponse = ServerResponse & {
+  status: (statusCode: number) => VercelResponse;
+  json: (jsonBody: unknown) => VercelResponse;
+  send: (body: unknown) => VercelResponse;
+};
 
 const SYSTEM_RUBRIC = `You evaluate 4-element prompt scaffolds for AI coding assistants (Claude Code "cc" or OpenAI Codex). Each element is scored 1-5 on this rubric:
 
@@ -117,37 +125,62 @@ function tryParseJson(raw: string): GradeResult | null {
   }
 }
 
-function jsonResponse(data: unknown, status = 200): Response {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      'Content-Type': 'application/json',
-      'Cache-Control': 'no-store',
-    },
-  });
+async function readJsonBody(req: VercelRequest): Promise<RequestBody | null> {
+  if (req.body !== undefined) {
+    if (typeof req.body === 'string') {
+      try {
+        return JSON.parse(req.body) as RequestBody;
+      } catch {
+        return null;
+      }
+    }
+    return req.body as RequestBody;
+  }
+
+  const chunks: Buffer[] = [];
+  for await (const chunk of req) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+
+  const raw = Buffer.concat(chunks).toString('utf8').trim();
+  if (!raw) return {};
+
+  try {
+    return JSON.parse(raw) as RequestBody;
+  } catch {
+    return null;
+  }
 }
 
-export default async function handler(req: Request): Promise<Response> {
+function jsonResponse(res: VercelResponse, data: unknown, status = 200): void {
+  res.status(status);
+  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Cache-Control', 'no-store');
+  res.json(data);
+}
+
+export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   if (req.method !== 'POST') {
-    return new Response('POST only', { status: 405 });
+    res.status(405).send('POST only');
+    return;
   }
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
-    // 503 + fallback flag — the client-side v2-extras.js heuristic can
-    // take over so the page degrades gracefully.
+    // Return 200 + fallback flag so local development without an Anthropic key
+    // does not surface a console error while the client heuristic takes over.
     const fallback: FallbackResponse = {
       fallbackToHeuristic: true,
       error: 'set ANTHROPIC_API_KEY env var',
     };
-    return jsonResponse(fallback, 503);
+    jsonResponse(res, fallback, 200);
+    return;
   }
 
-  let body: RequestBody;
-  try {
-    body = (await req.json()) as RequestBody;
-  } catch {
-    return jsonResponse({ error: 'invalid JSON body' }, 400);
+  const body = await readJsonBody(req);
+  if (!body) {
+    jsonResponse(res, { error: 'invalid JSON body' }, 400);
+    return;
   }
 
   const goal = (body.goal ?? '').trim();
@@ -182,7 +215,8 @@ export default async function handler(req: Request): Promise<Response> {
         fallbackToHeuristic: true,
         error: 'model returned no text block',
       };
-      return jsonResponse(fallback, 200);
+      jsonResponse(res, fallback, 200);
+      return;
     }
 
     const parsed = tryParseJson(textBlock.text);
@@ -191,7 +225,8 @@ export default async function handler(req: Request): Promise<Response> {
         fallbackToHeuristic: true,
         error: 'model returned non-JSON response',
       };
-      return jsonResponse(fallback, 200);
+      jsonResponse(res, fallback, 200);
+      return;
     }
 
     // Surface cache-hit info from usage if present.
@@ -201,7 +236,7 @@ export default async function handler(req: Request): Promise<Response> {
     const cached = !!(usage && (usage.cache_read_input_tokens ?? 0) > 0);
 
     parsed.meta = { model: 'claude-sonnet-4-6', cached };
-    return jsonResponse(parsed, 200);
+    jsonResponse(res, parsed, 200);
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     const fallback: FallbackResponse = {
@@ -209,6 +244,6 @@ export default async function handler(req: Request): Promise<Response> {
       error: `anthropic sdk error: ${msg}`,
     };
     // 200 with fallback flag so the front-end always parses JSON.
-    return jsonResponse(fallback, 200);
+    jsonResponse(res, fallback, 200);
   }
 }

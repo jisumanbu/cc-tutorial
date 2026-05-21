@@ -186,6 +186,11 @@
     return document.documentElement.lang === 'en' ? 'en' : 'zh';
   }
 
+  function pickI18n(value, lang = getLang()){
+    if (!value || typeof value !== 'object') return value || '';
+    return value[lang] || value.zh || value.en || '';
+  }
+
   function initCheat(){
     const grid = $('#cheat-grid');
     const tabs = $('#cheat-tabs');

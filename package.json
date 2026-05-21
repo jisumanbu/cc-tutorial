@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "vercel dev",
+    "dev": "node scripts/local-dev.mjs",
     "type-check": "tsc --noEmit"
   },
   "dependencies": {

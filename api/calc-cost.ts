@@ -15,6 +15,8 @@
 //
 // Pure-compute endpoint — does NOT call any third-party API.
 
+import type { IncomingMessage, ServerResponse } from 'node:http';
+
 interface RequestBody {
   team?: number;
   intensity?: 'light' | 'medium' | 'heavy';
@@ -23,6 +25,13 @@ interface RequestBody {
 }
 
 type Vendor = 'cc' | 'codex' | 'api';
+
+type VercelRequest = IncomingMessage & { body?: unknown };
+type VercelResponse = ServerResponse & {
+  status: (statusCode: number) => VercelResponse;
+  json: (jsonBody: unknown) => VercelResponse;
+  send: (body: unknown) => VercelResponse;
+};
 
 interface Plan {
   vendor: 'cc' | 'codex';
@@ -323,19 +332,49 @@ function pickBest(
   return candidates[0]!;
 }
 
-export default async function handler(req: Request): Promise<Response> {
-  if (req.method !== 'POST') {
-    return new Response('POST only', { status: 405 });
+async function readJsonBody(req: VercelRequest): Promise<RequestBody | null> {
+  if (req.body !== undefined) {
+    if (typeof req.body === 'string') {
+      try {
+        return JSON.parse(req.body) as RequestBody;
+      } catch {
+        return null;
+      }
+    }
+    return req.body as RequestBody;
   }
 
-  let body: RequestBody;
+  const chunks: Buffer[] = [];
+  for await (const chunk of req) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+
+  const raw = Buffer.concat(chunks).toString('utf8').trim();
+  if (!raw) return {};
+
   try {
-    body = (await req.json()) as RequestBody;
+    return JSON.parse(raw) as RequestBody;
   } catch {
-    return new Response(JSON.stringify({ error: 'invalid JSON body' }), {
-      status: 400,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return null;
+  }
+}
+
+function jsonResponse(res: VercelResponse, data: unknown, status = 200): void {
+  res.status(status);
+  res.setHeader('Content-Type', 'application/json');
+  res.json(data);
+}
+
+export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
+  if (req.method !== 'POST') {
+    res.status(405).send('POST only');
+    return;
+  }
+
+  const body = await readJsonBody(req);
+  if (!body) {
+    jsonResponse(res, { error: 'invalid JSON body' }, 400);
+    return;
   }
 
   const team = Math.max(1, Math.floor(body.team ?? 1));
@@ -344,16 +383,12 @@ export default async function handler(req: Request): Promise<Response> {
   const cacheHit = clamp(body.cacheHit ?? 0.5, 0, 1);
 
   if (!INTENSITY_TOKENS[intensity]) {
-    return new Response(
-      JSON.stringify({ error: `invalid intensity: ${intensity}` }),
-      { status: 400, headers: { 'Content-Type': 'application/json' } }
-    );
+    jsonResponse(res, { error: `invalid intensity: ${intensity}` }, 400);
+    return;
   }
   if (!MODEL_PRICES[model]) {
-    return new Response(
-      JSON.stringify({ error: `invalid model: ${model}` }),
-      { status: 400, headers: { 'Content-Type': 'application/json' } }
-    );
+    jsonResponse(res, { error: `invalid model: ${model}` }, 400);
+    return;
   }
 
   const skippedDueToToS: string[] = [];
@@ -401,11 +436,6 @@ export default async function handler(req: Request): Promise<Response> {
     },
   };
 
-  return new Response(JSON.stringify(result), {
-    status: 200,
-    headers: {
-      'Content-Type': 'application/json',
-      'Cache-Control': 's-maxage=3600, stale-while-revalidate=600',
-    },
-  });
+  res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=600');
+  jsonResponse(res, result);
 }

@@ -19,6 +19,7 @@ Thumbs.db
 # Temp / local
 *.tmp
 *.bak
+usage.txt
 
 # Ralph state(历史 transcripts 不应进 repo)
 .claude/ralph-loop.local.md
